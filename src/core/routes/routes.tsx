@@ -34,6 +34,7 @@ import { WalletGenerateByPhone } from '@/features/users/pages/WalletGenerateByPh
 import { RegenerateWalletByPhone } from '@/features/users/pages/RegenerateWalletByPhone';
 import { Summary } from '@/features/users/pages/Summary';
 import { UserActions } from '@/features/users/pages/UserActions';
+import { LockFunds } from '@/features/users/pages/LockFunds';
 import { BlockUser } from '@/features/users/pages/BlockUser';
 import { UnlockPin } from '@/features/users/pages/UnlockPin';
 import { Unlock2FA } from '@/features/users/pages/Unlock2FA';
@@ -121,6 +122,10 @@ export const router = createBrowserRouter([
           {
             path: 'user-management/deduct-balance',
             element: <DeductBalance />,
+          },
+          {
+            path: 'user-management/lock-funds',
+            element: <LockFunds />,
           },
           {
             path: 'user-management/wallet-generation',

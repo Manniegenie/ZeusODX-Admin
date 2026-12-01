@@ -15,8 +15,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { Link } from "react-router-dom"
-import { User2Icon } from "lucide-react"
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
@@ -38,7 +36,6 @@ export function DataTable<TData, TValue>({
       <div className="w-full flex items-center justify-between py-4">
         <h4 className="text-[18px] font-semibold">User List</h4>
         <div className="flex items-center justify-end gap-2">
-          <Link to={`/user-management/create-new-admin`} className="bg-primary text-white border border-black/70 w-fit px-3 py-1 rounded text-xs flex items-center gap-2"><User2Icon className="h-3 w-4" /> Add user</Link>
           {/* <Link to={`/user-management/disable-2fa`} className="bg-white border border-green-700 w-fit px-3 py-1 rounded text-xs text-primary">Disable 2fa</Link> */}
           {/* <Link to={`/user-management/remove-password`} className="bg-white border border-green-700 w-fit px-3 py-1 rounded text-xs text-primary">Remove password</Link>
           <Link to={`/user-management/wallet`} className="bg-white border border-green-700 w-fit px-3 py-1 rounded text-xs text-primary">Wallet</Link>

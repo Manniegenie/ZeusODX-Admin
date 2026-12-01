@@ -16,14 +16,17 @@ import {
   ShieldOff,
   ShieldAlert,
   Mail,
-  UserCog
+  UserCog,
+  Lock
 } from 'lucide-react';
 import type { User } from '../types/user';
+import { usePermissions } from '@/core/hooks/usePermissions';
 
 export function UserActions() {
   const location = useLocation();
   const navigate = useNavigate();
   const user = location.state?.user as User | undefined;
+  const { isSuperAdmin } = usePermissions();
 
   if (!user) {
     return (
@@ -167,7 +170,18 @@ export function UserActions() {
           path: '/user-management/deduct-balance',
           color: 'text-red-600',
           bgColor: 'bg-red-50'
-        }
+        },
+        // Super admins only (the server also refuses everyone else).
+        ...(isSuperAdmin
+          ? [{
+              icon: Lock,
+              label: 'Lock Funds',
+              description: 'Lock part of a balance for 3, 6, 9 or 12 months',
+              path: '/user-management/lock-funds',
+              color: 'text-orange-600',
+              bgColor: 'bg-orange-50'
+            }]
+          : [])
       ]
     },
     {
