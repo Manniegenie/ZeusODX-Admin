@@ -64,7 +64,9 @@ export function DeductBalance() {
     try {
       setDeductLoading(true);
       setTwoFAOpen(false);
-      await deductBalance(userEmail, currency, parseFloat(amount), twoFAToken);
+      const result = await deductBalance(userEmail, currency, parseFloat(amount), twoFAToken);
+      // Deductions ignore fund locks; warn when this one cut into locked funds.
+      if (result?.lockWarning) toast.warning(result.lockWarning, { duration: 15000 });
       setSuccessDetail({ amount, currency });
       setAmount('');
       setSuccessOpen(true);
@@ -154,6 +156,7 @@ export function DeductBalance() {
               <p className="text-sm text-yellow-700">
                 This action will deduct the specified amount from the user's balance.
                 The deduction will fail if the user has insufficient balance.
+                It ignores fund locks, so it can take a balance below the user's locked amount.
               </p>
             </div>
 

@@ -218,7 +218,12 @@ export function LockFunds() {
                         <td className={`py-2 pr-4 text-right tabular-nums ${b.locked > 0 ? 'text-orange-700 font-medium' : 'text-gray-400'}`}>
                           {b.locked > 0 ? fmtAmount(b.locked, b.currency) : '—'}
                         </td>
-                        <td className="py-2 text-right tabular-nums">{fmtAmount(b.spendable, b.currency)}</td>
+                        <td className="py-2 text-right tabular-nums">
+                          {fmtAmount(b.spendable, b.currency)}
+                          {b.locked > b.balance + 1e-12 && (
+                            <span className="block text-xs text-red-600">Locked is more than the balance (balance was deducted)</span>
+                          )}
+                        </td>
                       </tr>
                     ))}
                   {summary && !summary.balances.some((b) => b.balance > 0 || b.locked > 0) && (

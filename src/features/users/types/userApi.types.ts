@@ -66,6 +66,9 @@ export interface DeductBalanceResponse {
   deductedAmount: number;
   newBalance: number;
   currency: string;
+  // Set when the deduction went into funds under a super-admin lock.
+  lockedAmount?: number;
+  lockWarning?: string | null;
 }
 
 export interface CompleteUserSummaryResponse {
