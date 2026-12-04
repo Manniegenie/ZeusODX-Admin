@@ -150,6 +150,11 @@ export function PnlDashboard() {
                             {row.providerAvailable !== null
                               ? formatNumber(row.providerAvailable, 8)
                               : <span className="text-gray-300 italic">N/A</span>}
+                            {row.glydeAvailable !== undefined && (
+                              <span className="block text-xs text-gray-400">
+                                Obiex {formatNumber(row.obiexAvailable ?? 0, 2)} + Glyde {row.glydeAvailable === null ? 'unavailable' : formatNumber(row.glydeAvailable, 2)}
+                              </span>
+                            )}
                           </td>
                           <td className="py-3 px-4 text-right text-gray-600">
                             {formatNumber(row.platformAvailable, 8)}

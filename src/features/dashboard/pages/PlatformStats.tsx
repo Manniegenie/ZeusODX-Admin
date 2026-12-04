@@ -499,6 +499,11 @@ export function PlatformStats() {
                               <td className="py-3 px-4 font-semibold text-gray-800">{currency}</td>
                               <td className="py-3 px-4 text-right text-gray-600">
                                 {row.providerAvailable !== null ? pnlFormatNumber(row.providerAvailable, 8) : <span className="text-gray-300 italic">N/A</span>}
+                                {row.glydeAvailable !== undefined && (
+                              <span className="block text-xs text-gray-400">
+                                Obiex {pnlFormatNumber(row.obiexAvailable ?? 0, 2)} + Glyde {row.glydeAvailable === null ? 'unavailable' : pnlFormatNumber(row.glydeAvailable, 2)}
+                              </span>
+                            )}
                               </td>
                               <td className="py-3 px-4 text-right text-gray-600">
                                 {pnlFormatNumber(row.platformAvailable, 8)}

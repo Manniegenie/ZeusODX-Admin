@@ -40,6 +40,9 @@ export interface TokenPnl {
   pnlNgn: number | null;
   fetchError?: string;
   note?: string;
+  // NGNZ only: the backing is NGNX on Obiex + naira in the Glyde wallet
+  obiexAvailable?: number;
+  glydeAvailable?: number | null;
 }
 
 export interface PnlSummary {
