@@ -54,6 +54,34 @@ export async function getLockSummary(params: { userId?: string; email?: string }
   return res.data.data as LockSummary;
 }
 
+export interface LocksSummary {
+  usersWithLocks: number;
+  activeLocks: number;
+  nextReleaseAt: string | null;
+  byCoin: { currency: string; amount: number; locks: number; users: number }[];
+  users: {
+    userId: string;
+    email: string;
+    username: string | null;
+    nextReleaseAt: string | null;
+    locks: {
+      _id: string;
+      currency: string;
+      amount: number;
+      durationMonths: number;
+      lockedAt: string;
+      releaseAt: string;
+      lockedBy: string | null;
+    }[];
+  }[];
+}
+
+// Platform-wide summary of active locks (super admins only).
+export async function getLocksSummary(): Promise<LocksSummary> {
+  const res = await axios.get(`${BASE_URL}/lockfunds/summary`, { headers: headers() });
+  return res.data.data as LocksSummary;
+}
+
 export async function lockFunds(
   body: { userId: string; currency: string; amount: number; months: number; reason?: string },
   twoFAToken: string
