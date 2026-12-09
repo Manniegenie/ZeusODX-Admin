@@ -31,13 +31,11 @@ export function AdminList() {
   const [resetDialogOpen, setResetDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedAdmin, setSelectedAdmin] = useState<Admin | null>(null);
-  const [resetForm, setResetForm] = useState({
-    email: '',
-    passwordPin: '',
-  });
+  const [resetCode, setResetCode] = useState('');
   const [deleteForm, setDeleteForm] = useState({
     email: '',
     passwordPin: '',
+    code: '',
   });
   const [resetting, setResetting] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -62,39 +60,30 @@ export function AdminList() {
 
   const handleOpenResetDialog = (admin: Admin) => {
     setSelectedAdmin(admin);
-    setResetForm({ email: '', passwordPin: '' });
+    setResetCode('');
     setResetDialogOpen(true);
   };
 
   const handleCloseResetDialog = () => {
     setResetDialogOpen(false);
     setSelectedAdmin(null);
-    setResetForm({ email: '', passwordPin: '' });
+    setResetCode('');
   };
 
   const handleReset2FA = async () => {
     if (!selectedAdmin) return;
 
-    if (!resetForm.email || !resetForm.passwordPin) {
-      toast.error('All fields are required');
-      return;
-    }
-
-    if (resetForm.passwordPin.length !== 6) {
-      toast.error('Password PIN must be 6 digits');
+    if (!/^\d{6}$/.test(resetCode)) {
+      toast.error('Enter the 6-digit code from your authenticator app');
       return;
     }
 
     try {
       setResetting(true);
-      await adminService.resetAdmin2FA({
-        email: resetForm.email,
-        passwordPin: resetForm.passwordPin,
-        adminId: selectedAdmin._id,
-      });
+      const res = await adminService.resetAdmin2FA({ adminId: selectedAdmin._id }, resetCode);
 
-      toast.success('2FA reset successfully', {
-        description: `2FA has been disabled for ${selectedAdmin.adminName}`,
+      toast.success('2FA reset', {
+        description: res?.message || `A new setup link has been emailed to ${selectedAdmin.adminName}`,
       });
 
       handleCloseResetDialog();
@@ -110,21 +99,26 @@ export function AdminList() {
 
   const handleOpenDeleteDialog = (admin: Admin) => {
     setSelectedAdmin(admin);
-    setDeleteForm({ email: '', passwordPin: '' });
+    setDeleteForm({ email: '', passwordPin: '', code: '' });
     setDeleteDialogOpen(true);
   };
 
   const handleCloseDeleteDialog = () => {
     setDeleteDialogOpen(false);
     setSelectedAdmin(null);
-    setDeleteForm({ email: '', passwordPin: '' });
+    setDeleteForm({ email: '', passwordPin: '', code: '' });
   };
 
   const handleDeleteAdmin = async () => {
     if (!selectedAdmin) return;
 
-    if (!deleteForm.email || !deleteForm.passwordPin) {
+    if (!deleteForm.email || !deleteForm.passwordPin || !deleteForm.code) {
       toast.error('All fields are required');
+      return;
+    }
+
+    if (!/^\d{6}$/.test(deleteForm.code)) {
+      toast.error('Enter the 6-digit code from your authenticator app');
       return;
     }
 
@@ -138,7 +132,7 @@ export function AdminList() {
       await adminService.deleteAdmin(selectedAdmin._id, {
         email: deleteForm.email,
         passwordPin: deleteForm.passwordPin,
-      });
+      }, deleteForm.code);
 
       toast.success('Admin deleted successfully', {
         description: `${selectedAdmin.adminName} has been removed from the system`,
@@ -311,41 +305,27 @@ export function AdminList() {
           <DialogHeader>
             <DialogTitle>Reset 2FA for {selectedAdmin?.adminName}</DialogTitle>
             <DialogDescription>
-              This action requires super admin authentication. Enter your email and password PIN to
-              confirm.
+              Confirm with the 6-digit code from your own authenticator app.
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label htmlFor="reset-email">Your Email</Label>
+              <Label htmlFor="reset-code">Your 2FA Code</Label>
               <Input
-                id="reset-email"
-                type="email"
-                placeholder="Enter your email"
-                value={resetForm.email}
-                onChange={(e) => setResetForm({ ...resetForm, email: e.target.value })}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="reset-pin">Your Password PIN</Label>
-              <Input
-                id="reset-pin"
-                type="password"
-                placeholder="Enter your 6-digit PIN"
+                id="reset-code"
+                inputMode="numeric"
+                placeholder="6-digit code"
                 maxLength={6}
-                value={resetForm.passwordPin}
-                onChange={(e) =>
-                  setResetForm({ ...resetForm, passwordPin: e.target.value.replace(/\D/g, '') })
-                }
+                value={resetCode}
+                onChange={(e) => setResetCode(e.target.value.replace(/\D/g, ''))}
               />
             </div>
 
             <div className="rounded-lg bg-orange-50 border border-orange-200 p-3">
               <p className="text-sm text-orange-800">
-                <strong>Warning:</strong> This will disable 2FA for {selectedAdmin?.adminName} and
-                allow them to set it up again.
+                <strong>Warning:</strong> This removes {selectedAdmin?.adminName}'s authenticator,
+                signs them out, and emails them a one-time link to set up 2FA again.
               </p>
             </div>
           </div>
@@ -404,6 +384,18 @@ export function AdminList() {
                 onChange={(e) =>
                   setDeleteForm({ ...deleteForm, passwordPin: e.target.value.replace(/\D/g, '') })
                 }
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="delete-code">Your 2FA Code</Label>
+              <Input
+                id="delete-code"
+                inputMode="numeric"
+                placeholder="6-digit code"
+                maxLength={6}
+                value={deleteForm.code}
+                onChange={(e) => setDeleteForm({ ...deleteForm, code: e.target.value.replace(/\D/g, '') })}
               />
             </div>
 

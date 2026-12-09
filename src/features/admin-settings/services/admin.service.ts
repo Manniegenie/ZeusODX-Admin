@@ -12,12 +12,14 @@ import type {
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 export const adminService = {
-  async createAdmin(payload: CreateAdminPayload): Promise<CreateAdminResponse> {
+  // twoFAToken: the creating super admin's current authenticator code
+  async createAdmin(payload: CreateAdminPayload, twoFAToken: string): Promise<CreateAdminResponse> {
     const token = localStorage.getItem('token');
     const response = await axios.post(`${BASE_URL}/admin/register`, payload, {
       headers: {
         'Content-Type': 'application/json',
         Authorization: token ? `Bearer ${token}` : undefined,
+        'X-2FA-Token': twoFAToken,
       },
     });
     return response.data;
@@ -34,23 +36,26 @@ export const adminService = {
     return response.data;
   },
 
-  async resetAdmin2FA(payload: ResetAdmin2FAPayload): Promise<ResetAdmin2FAResponse> {
+  // Removes the admin's authenticator and emails them a new one-time setup link.
+  async resetAdmin2FA(payload: ResetAdmin2FAPayload, twoFAToken: string): Promise<ResetAdmin2FAResponse> {
     const token = localStorage.getItem('token');
-    const response = await axios.post(`${BASE_URL}/admin/disable-2fa`, payload, {
+    const response = await axios.post(`${BASE_URL}/admin-2fa/manage/disable-2fa`, payload, {
       headers: {
         'Content-Type': 'application/json',
         Authorization: token ? `Bearer ${token}` : undefined,
+        'X-2FA-Token': twoFAToken,
       },
     });
     return response.data;
   },
 
-  async deleteAdmin(adminId: string, payload: Omit<DeleteAdminPayload, 'adminId'>): Promise<DeleteAdminResponse> {
+  async deleteAdmin(adminId: string, payload: Omit<DeleteAdminPayload, 'adminId'>, twoFAToken: string): Promise<DeleteAdminResponse> {
     const token = localStorage.getItem('token');
     const response = await axios.delete(`${BASE_URL}/admin/register/${adminId}`, {
       headers: {
         'Content-Type': 'application/json',
         Authorization: token ? `Bearer ${token}` : undefined,
+        'X-2FA-Token': twoFAToken,
       },
       data: payload,
     });

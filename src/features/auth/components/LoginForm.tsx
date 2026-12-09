@@ -33,7 +33,8 @@ export function LoginForm() {
       // Check if 2FA setup is required
       if (result.requires2FASetup) {
         setLoading(false);
-        // Redirect to 2FA setup page with fromLogin flag
+        // Enrolment needs the one-time link from the welcome email; the setup
+        // page explains this when opened without it.
         navigate(`/admin-2fa-setup?email=${encodeURIComponent(formData.email)}&fromLogin=true`);
         return;
       }

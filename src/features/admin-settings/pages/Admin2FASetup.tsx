@@ -14,6 +14,8 @@ export function Admin2FASetup() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const [email, setEmail] = useState(searchParams.get('email') || '');
+  // One-time enrolment token from the emailed setup link; the server requires it.
+  const enrolToken = searchParams.get('token') || '';
   const [passwordPin, setPasswordPin] = useState('');
   const [verificationToken, setVerificationToken] = useState('');
   const [qrCodeUrl, setQrCodeUrl] = useState('');
@@ -46,11 +48,17 @@ export function Admin2FASetup() {
       return;
     }
 
+    if (!enrolToken) {
+      toast.error('Open this page from the 2FA setup link in your email');
+      return;
+    }
+
     setLoading(true);
     try {
       const response = await axios.post(`${BASE_URL}/admin-2fa/setup-2fa`, {
         email,
         passwordPin,
+        enrolToken,
       });
 
       if (response.data.success) {
@@ -84,6 +92,7 @@ export function Admin2FASetup() {
       const response = await axios.post(`${BASE_URL}/admin-2fa/verify-2fa`, {
         email,
         passwordPin,
+        enrolToken,
         token: verificationToken,
       });
 
@@ -151,7 +160,16 @@ export function Admin2FASetup() {
               </CardDescription>
             </div>
           </div>
-          {fromLogin && (
+          {!enrolToken && (
+            <div className="mt-4 bg-amber-50 border border-amber-200 rounded-lg p-3">
+              <p className="text-sm text-amber-900">
+                <strong>Setup link needed:</strong> For security, 2FA can only be set up from the
+                one-time link emailed to you when your account was created. If it has expired, ask a
+                super admin to reset your 2FA to get a new link.
+              </p>
+            </div>
+          )}
+          {fromLogin && enrolToken && (
             <div className="mt-4 bg-blue-50 border border-blue-200 rounded-lg p-3">
               <p className="text-sm text-blue-900">
                 <strong>2FA Required:</strong> Two-factor authentication is mandatory for all admin accounts.

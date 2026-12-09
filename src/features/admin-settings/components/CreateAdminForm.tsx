@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
+import { TwoFAModal } from '@/components/TwoFAModal';
 import { adminService } from '../services/admin.service';
 import type { AdminRole } from '../types/admin.types';
 
@@ -13,6 +14,7 @@ export function CreateAdminForm() {
   const [passwordPin, setPasswordPin] = useState('');
   const [role, setRole] = useState<AdminRole>('admin');
   const [loading, setLoading] = useState(false);
+  const [twoFAOpen, setTwoFAOpen] = useState(false);
 
   const validate = () => {
     if (!adminName || adminName.length < 2 || adminName.length > 100) {
@@ -35,14 +37,19 @@ export function CreateAdminForm() {
     return true;
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  // Creating an admin needs a fresh code from the creator's authenticator.
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
+    setTwoFAOpen(true);
+  };
 
+  const handleCreate = async (twoFAToken: string) => {
     setLoading(true);
     try {
       const payload = { adminName, email, passwordPin, role };
-      const res = await adminService.createAdmin(payload);
+      const res = await adminService.createAdmin(payload, twoFAToken);
+      setTwoFAOpen(false);
       toast.success(res?.message || 'Admin created successfully');
       // Clear form
       setAdminName('');
@@ -156,6 +163,14 @@ export function CreateAdminForm() {
           </div>
         </form>
       </CardContent>
+      <TwoFAModal
+        open={twoFAOpen}
+        title="Confirm new admin"
+        description={`Create ${role.replace('_', ' ')} account for ${email}. They will be emailed a one-time link to set up their own 2FA.`}
+        loading={loading}
+        onClose={() => setTwoFAOpen(false)}
+        onConfirm={handleCreate}
+      />
     </Card>
   );
 }

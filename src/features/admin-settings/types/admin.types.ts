@@ -51,8 +51,6 @@ export interface GetAdminsResponse {
 }
 
 export interface ResetAdmin2FAPayload {
-  email: string;
-  passwordPin: string;
   adminId: string;
 }
 

@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 // icon removed (not used)
 import { registerAdmin } from '../services/adminService'
 import { toast } from 'sonner'
+import { TwoFAModal } from '@/components/TwoFAModal'
 
 type Role = 'admin' | 'super_admin' | 'moderator'
 
@@ -27,6 +28,7 @@ export function CreateNewAdmin() {
   const [passwordPin, setPasswordPin] = useState('')
   const [role, setRole] = useState<Role>('admin')
   const [loading, setLoading] = useState(false)
+  const [twoFAOpen, setTwoFAOpen] = useState(false)
 
   const validate = () => {
     if (!adminName || adminName.length < 2 || adminName.length > 100) {
@@ -49,13 +51,19 @@ export function CreateNewAdmin() {
     return true
   }
 
-  const handleRegister = async (e?: React.FormEvent) => {
+  // Creating an admin needs a fresh code from the creator's authenticator.
+  const handleRegister = (e?: React.FormEvent) => {
     e?.preventDefault()
     if (!validate()) return
+    setTwoFAOpen(true)
+  }
+
+  const handleCreate = async (twoFAToken: string) => {
     setLoading(true)
     try {
       const payload = { adminName, email, passwordPin, role }
-      const res = await registerAdmin(payload)
+      const res = await registerAdmin(payload, twoFAToken)
+      setTwoFAOpen(false)
       toast.success(res?.message || 'Admin registered successfully')
       // clear form
       setAdminName('')
@@ -142,6 +150,14 @@ export function CreateNewAdmin() {
           </div>
         </CardContent>
       </Card>
+      <TwoFAModal
+        open={twoFAOpen}
+        title="Confirm new admin"
+        description={`Create ${role.replace('_', ' ')} account for ${email}. They will be emailed a one-time link to set up their own 2FA.`}
+        loading={loading}
+        onClose={() => setTwoFAOpen(false)}
+        onConfirm={handleCreate}
+      />
     </div>
   );
 }
