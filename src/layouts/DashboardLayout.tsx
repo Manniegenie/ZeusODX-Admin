@@ -70,6 +70,8 @@ const navItems: NavItem[] = [
     path: '/platform-stats',
     icon: <BarChart3 className="w-4 h-4" />,
     featureKey: 'platformStats',
+    // Volume, fees and profit: super admins only (the backend enforces it too).
+    superAdminOnly: true,
   },
   {
     title: 'User Management',
@@ -137,8 +139,8 @@ const navItems: NavItem[] = [
     icon: <PieChart className="w-4 h-4" />,
     featureKey: 'analytics',
     sub_menu: [
-      { title: 'Top Traders', path: '/analytics/top-traders' },
-      { title: 'Token Volume', path: '/analytics/tokens' },
+      { title: 'Top Traders', path: '/analytics/top-traders', superAdminOnly: true },
+      { title: 'Token Volume', path: '/analytics/tokens', superAdminOnly: true },
       { title: 'Referrals', path: '/analytics/referrals' },
     ],
   },
