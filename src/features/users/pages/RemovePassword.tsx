@@ -37,7 +37,7 @@ export function RemovePassword() {
     setTwoFAOpen(true);
   };
 
-  const handleRemove = async (twoFAToken: string) => {
+  const handleRemove = async (twoFAToken: string, force = false) => {
     const email = emailValue.trim();
     if (!email) {
       toast.error('Please provide an email');
@@ -45,7 +45,7 @@ export function RemovePassword() {
     }
     setLoading(true);
     try {
-      const resp = await removePasswordPin(email, twoFAToken);
+      const resp = await removePasswordPin(email, twoFAToken, force);
       if (resp && resp.message) {
         setTwoFAOpen(false);
         setSuccessOpen(true);
@@ -53,6 +53,18 @@ export function RemovePassword() {
         toast.error('Failed to remove password PIN');
       }
     } catch (err: any) {
+      const data = err?.response?.data;
+      // The customer already set a new PIN themselves: removing it would erase it.
+      if (data?.code === 'RECENTLY_RESET_BY_CUSTOMER') {
+        setLoading(false);
+        if (window.confirm(`${data.message}\n\nRemove their PIN anyway?`)) {
+          await handleRemove(twoFAToken, true);
+        } else {
+          setTwoFAOpen(false);
+          toast.info('PIN left as it is. Ask the customer to sign in with the PIN they just set.');
+        }
+        return;
+      }
       toast.error(err?.response?.data?.message || err?.response?.data?.error || err?.message || 'Failed to remove password PIN');
     } finally {
       setLoading(false);

@@ -34,7 +34,7 @@ export function ResetUserPin() {
     setTwoFAOpen(true);
   };
 
-  const handleReset = async (twoFAToken: string) => {
+  const handleReset = async (twoFAToken: string, force = false) => {
     const email = emailValue.trim();
     if (!email) {
       toast.error('Please provide an email');
@@ -42,7 +42,7 @@ export function ResetUserPin() {
     }
     setLoading(true);
     try {
-      const resp = await resetUserPin(email, twoFAToken);
+      const resp = await resetUserPin(email, twoFAToken, force);
       if (resp?.success) {
         setTwoFAOpen(false);
         setSuccessOpen(true);
@@ -50,7 +50,19 @@ export function ResetUserPin() {
         toast.error(resp?.message || 'Failed to reset PIN');
       }
     } catch (err: any) {
-      toast.error(err?.response?.data?.message || err?.response?.data?.error || err?.message || 'Failed to reset PIN');
+      const data = err?.response?.data;
+      // The customer already set a new PIN themselves: resetting would erase it.
+      if (data?.code === 'RECENTLY_RESET_BY_CUSTOMER') {
+        setLoading(false);
+        if (window.confirm(`${data.message}\n\nReset their PIN anyway?`)) {
+          await handleReset(twoFAToken, true);
+        } else {
+          setTwoFAOpen(false);
+          toast.info('PIN left as it is. Ask the customer to sign in with the PIN they just set.');
+        }
+        return;
+      }
+      toast.error(data?.message || data?.error || err?.message || 'Failed to reset PIN');
     } finally {
       setLoading(false);
     }

@@ -38,17 +38,17 @@ export async function deleteUser(email: string, twoFAToken?: string) : Promise<{
   return res.data;
 }
 
-export async function resetUserPin(email: string, twoFAToken: string) {
+export async function resetUserPin(email: string, twoFAToken: string, force = false) {
   const token = localStorage.getItem('token');
-  const res = await axios.post(`${import.meta.env.VITE_BASE_URL}/usermanagement/users/reset-pin`, { email }, {
+  const res = await axios.post(`${import.meta.env.VITE_BASE_URL}/usermanagement/users/reset-pin`, { email, ...(force ? { force: true } : {}) }, {
     headers: { Authorization: token ? `Bearer ${token}` : undefined, 'X-2FA-Token': twoFAToken },
   });
   return res.data;
 }
 
-export async function removePasswordPin(email: string, twoFAToken: string) : Promise<RemovePasswordResponse> {
+export async function removePasswordPin(email: string, twoFAToken: string, force = false) : Promise<RemovePasswordResponse> {
   const token = localStorage.getItem('token');
-  const res = await axios.patch(`${BASE_URL}/delete-pin/remove-passwordpin`, { email }, {
+  const res = await axios.patch(`${BASE_URL}/delete-pin/remove-passwordpin`, { email, ...(force ? { force: true } : {}) }, {
     headers: {
       'Content-Type': 'application/json',
       Authorization: token ? `Bearer ${token}` : undefined,
