@@ -29,6 +29,7 @@ import {
   Moon,
   Sun,
   Landmark,
+  ShieldAlert,
   Megaphone,
 } from 'lucide-react';
 import { useDispatch } from 'react-redux';
@@ -156,6 +157,15 @@ const navItems: NavItem[] = [
     // semantic match. Give it its own backend flag later if that access
     // ever needs to differ from Funding & Balances.
     featureKey: 'fundingAndBalances',
+  },
+  {
+    title: 'Held Withdrawals',
+    path: '/held-withdrawals',
+    icon: <ShieldAlert className="w-4 h-4" />,
+    // Withdrawals of $20,000+ wait here for approval; super admins only
+    // (the backend enforces it too).
+    featureKey: 'fundingAndBalances',
+    superAdminOnly: true,
   },
   {
     title: 'Affiliates',

@@ -16,6 +16,7 @@ import { CryptoFeesManagement } from '@/features/fees/pages/CryptoFeesManagement
 import { AddCryptoFee } from '@/features/fees/pages/AddCryptoFee';
 import { FundingAndBalances } from '@/features/funding/pages/FundingAndBalances';
 import { Deposits } from '@/features/deposits/pages/Deposits';
+import { HeldWithdrawals } from '@/features/withdrawals/pages/HeldWithdrawals';
 import { Affiliates } from '@/features/affiliates/pages/Affiliates';
 import { Security } from '@/features/security/pages/Security';
 import { AuditAndMonitoring } from '@/features/audit/pages/AuditAndMonitoring';
@@ -234,6 +235,10 @@ export const router = createBrowserRouter([
           {
             path: 'deposits',
             element: <Deposits />,
+          },
+          {
+            path: 'held-withdrawals',
+            element: <HeldWithdrawals />,
           },
           {
             path: 'affiliates',
