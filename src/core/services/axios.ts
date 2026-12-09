@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { requestTwoFACode } from './twoFAPrompt';
 
 const instance = axios.create({
   baseURL: import.meta.env.VITE_BASE_URL, // Add this
@@ -23,14 +24,32 @@ instance.interceptors.request.use(
   }
 );
 
-// Response interceptor: Handle errors and token expiration
+// Response interceptor: step-up 2FA, then token expiry.
+// The server answers an admin write without a recent 2FA code with
+// 403 { requires2FA: true }: ask for a code and retry the same request with
+// it (up to 3 tries, e.g. after a mistyped code). Pages that already send
+// X-2FA-Token never hit this.
 instance.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
+    const config = error.config;
+    if (error.response?.status === 403 && error.response.data?.requires2FA && config) {
+      const tries = (config.__twoFATries || 0) + 1;
+      if (tries <= 3) {
+        try {
+          const code = await requestTwoFACode();
+          config.__twoFATries = tries;
+          config.headers = { ...(config.headers || {}), 'X-2FA-Token': code };
+          return instance(config);
+        } catch {
+          return Promise.reject(error); // cancelled
+        }
+      }
+    }
     if (
       error.response &&
-      error.response.status === 403 &&
-      error.response.data?.error === 'Forbidden: Invalid admin token.'
+      ((error.response.status === 403 && error.response.data?.error === 'Forbidden: Invalid admin token.') ||
+        (error.response.status === 401 && error.response.data?.error === 'Unauthorized: Admin account no longer active.'))
     ) {
       // Clear localStorage and redirect to login (no Redux import)
       localStorage.removeItem('token');
