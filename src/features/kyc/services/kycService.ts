@@ -87,12 +87,14 @@ export class KYCService {
   }
 
   /**
-   * Reset KYC entry
+   * Reset KYC so the customer verifies again. Their KYC records are kept
+   * (marked cancelled); level, BVN and document details are cleared.
    */
-  static async resetKyc(phoneNumber: string): Promise<any> {
+  static async resetKyc(phoneNumber: string, reason?: string): Promise<any> {
     try {
       const response = await axios.post(`${this.API_BASE}/reset`, {
-        phoneNumber
+        phoneNumber,
+        reason
       });
       return response.data;
     } catch (error) {

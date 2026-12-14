@@ -22,6 +22,7 @@ export function KYCDetail() {
   const [verifyingBvn, setVerifyingBvn] = useState(false);
   const [disablingBvn, setDisablingBvn] = useState(false);
   const [disablingKyc, setDisablingKyc] = useState(false);
+  const [resettingKyc, setResettingKyc] = useState(false);
   const [kycData, setKycData] = useState<KYCDetailsResponse['data'] | null>(null);
   
   // Form states for manual approval
@@ -302,6 +303,47 @@ export function KYCDetail() {
     }
   };
 
+  // Reset KYC: the customer verifies again (wrong details, failed check,
+  // someone else's BVN). Their records are kept as cancelled.
+  const handleResetKyc = async () => {
+    if (!kycData?.user?.phonenumber) {
+      toast.error('User phone number is required');
+      return;
+    }
+
+    const reason = window.prompt(
+      "Reset this customer's KYC so they verify again?\n\n" +
+      'Their level drops to 1, their BVN and ID details are removed from the account, ' +
+      'and their KYC records are kept as cancelled. They will be emailed.\n\n' +
+      'Reason (required):'
+    );
+    if (reason === null) return;
+    if (!reason.trim()) {
+      toast.error('Please give a reason');
+      return;
+    }
+
+    try {
+      setResettingKyc(true);
+      const response = await KYCService.resetKyc(kycData.user.phonenumber, reason.trim());
+
+      if (response.success) {
+        toast.success(`KYC reset - ${response.data?.recordsCancelled ?? 0} record(s) cancelled`);
+        const updatedResponse = await KYCService.getKycDetails(kycId!);
+        if (updatedResponse.success && updatedResponse.data) {
+          setKycData(updatedResponse.data);
+        }
+      } else {
+        toast.error(response.error || 'Failed to reset KYC');
+      }
+    } catch (error: any) {
+      console.error('Error resetting KYC:', error);
+      toast.error(error?.response?.data?.error || 'Failed to reset KYC');
+    } finally {
+      setResettingKyc(false);
+    }
+  };
+
   // Helper function to format date
   const formatDate = (dateString: string | Date | undefined) => {
     if (!dateString) return 'N/A';
@@ -420,6 +462,18 @@ export function KYCDetail() {
               )}
             </Button>
           )}
+          <Button
+            variant="outline"
+            onClick={handleResetKyc}
+            disabled={resettingKyc}
+            size="sm"
+          >
+            {resettingKyc ? (
+              <Loader2 className="w-3 h-3 animate-spin" />
+            ) : (
+              'Reset KYC'
+            )}
+          </Button>
           <Button
             variant="destructive"
             onClick={handleDisableKyc}
