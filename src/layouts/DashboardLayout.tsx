@@ -199,7 +199,6 @@ const navItems: NavItem[] = [
       { title: 'Monitoring', path: '/audit' },
       { title: 'Audit Logs', path: '/audit/logs', superAdminOnly: true },
       { title: 'Withdrawal Risk Review', path: '/audit/withdrawal-risk', superAdminOnly: true },
-      { title: 'Service Health', path: '/audit/service-health' },
     ],
   },
   {

@@ -22,7 +22,6 @@ import { Security } from '@/features/security/pages/Security';
 import { AuditAndMonitoring } from '@/features/audit/pages/AuditAndMonitoring';
 import { AuditLogs } from '@/features/audit/pages/AuditLogs';
 import { WithdrawalRiskReview } from '@/features/audit/pages/WithdrawalRiskReview';
-import { ServiceHealth } from '@/features/audit/pages/ServiceHealth';
 import { Settings } from '@/features/settings/pages/Settings';
 import { ProfilePage } from '@/features/settings/pages/ProfilePage';
 import { Disable2Fa } from '@/features/users/pages/Disable2Fa';
@@ -265,10 +264,10 @@ export const router = createBrowserRouter([
             path: 'audit/withdrawal-risk',
             element: <WithdrawalRiskReview />,
           },
-          {
-            path: 'audit/service-health',
-            element: <ServiceHealth />,
-          },
+          // Service Health page hidden for now (Dec 2026). The server still runs
+          // the checks and emails on outages. To restore: re-add this route,
+          // the import above and the menu item in DashboardLayout.tsx.
+          // { path: 'audit/service-health', element: <ServiceHealth /> },
           {
             path: 'notifications',
             element: <NotificationsManagement />,
