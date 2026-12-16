@@ -7,6 +7,7 @@ export const DEPOSIT_NETWORK_OPTIONS = [
   'SOL',      // Solana Native
   'ARBITRUM', // Arbitrum One
   'AVAXC',    // Avalanche C-Chain
+  'BASE',     // Base (Coinbase L2)
   'TON',      // TON Network (Toncoin)
 ];
 
