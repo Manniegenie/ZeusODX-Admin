@@ -66,6 +66,15 @@ import { MarketingStats } from '@/features/analytics/pages/MarketingStats';
 import { TopTraders } from '@/features/analytics/pages/TopTraders';
 import { TokenVolume } from '@/features/analytics/pages/TokenVolume';
 import { TransactionDetail } from '@/features/dashboard/pages/TransactionDetail';
+import { StorefrontDesks } from '@/features/storefront/pages/StorefrontDesks';
+import { StorefrontOverview } from '@/features/storefront/pages/StorefrontOverview';
+import { StorefrontDeskDetail } from '@/features/storefront/pages/StorefrontDeskDetail';
+import { SelfRateApplications } from '@/features/storefront/pages/SelfRateApplications';
+import { StorefrontSales } from '@/features/storefront/pages/StorefrontSales';
+import { CustomerLookup } from '@/features/storefront/pages/CustomerLookup';
+import { StorefrontCompliance } from '@/features/storefront/pages/StorefrontCompliance';
+import { PlatformControls } from '@/features/storefront/pages/PlatformControls';
+import { StorefrontAudit } from '@/features/storefront/pages/StorefrontAudit';
 
 export const router = createBrowserRouter([
   {
@@ -315,6 +324,42 @@ export const router = createBrowserRouter([
           {
             path: 'analytics/referrals/:userId',
             element: <ReferralDetail />,
+          },
+          {
+            path: 'storefront',
+            element: <StorefrontDesks />,
+          },
+          {
+            path: 'storefront/overview',
+            element: <StorefrontOverview />,
+          },
+          {
+            path: 'storefront/desks/:slug',
+            element: <StorefrontDeskDetail />,
+          },
+          {
+            path: 'storefront/applications',
+            element: <SelfRateApplications />,
+          },
+          {
+            path: 'storefront/sales',
+            element: <StorefrontSales />,
+          },
+          {
+            path: 'storefront/lookup',
+            element: <CustomerLookup />,
+          },
+          {
+            path: 'storefront/compliance',
+            element: <StorefrontCompliance />,
+          },
+          {
+            path: 'storefront/settings',
+            element: <PlatformControls />,
+          },
+          {
+            path: 'storefront/audit',
+            element: <StorefrontAudit />,
           },
           {
             path: 'admin-settings',

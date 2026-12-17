@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { DashboardTitleContext } from '@/layouts/DashboardTitleContext';
 import { notificationService } from '../services/notificationService';
 import type { NotificationStats, SendNotificationFormData } from '../types/notification.types';
+import { usePermissions } from '@/core/hooks/usePermissions';
 import { toast } from 'sonner';
 import {
   Bell,
@@ -22,6 +23,11 @@ import {
 
 export function NotificationsManagement() {
   const titleCtx = useContext(DashboardTitleContext);
+  // The server enforces both: super admins and moderators send (with a 2FA
+  // code each time); admins and super admins clear push tokens.
+  const { role } = usePermissions();
+  const canSend = role === 'super_admin' || role === 'moderator';
+  const canClearTokens = role === 'super_admin' || role === 'admin';
   const [loading, setLoading] = useState(false);
   const [stats, setStats] = useState<NotificationStats | null>(null);
   const [firebaseStatus, setFirebaseStatus] = useState<{ success: boolean; message: string } | null>(null);
@@ -253,7 +259,10 @@ export function NotificationsManagement() {
         </Card>
       )}
 
+      {!canSend && <Card className="p-6 text-sm text-gray-600">Only super admins and moderators can send push notifications.</Card>}
+
       {/* Send Notification Form */}
+      {canSend && <>
       <Card className="p-6">
         <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
           <Send className="w-5 h-5" />
@@ -419,9 +428,10 @@ export function NotificationsManagement() {
           </Button>
         </div>
       </Card>
+      </>}
 
       {/* Token Maintenance */}
-      <Card className="p-6">
+      {canClearTokens && <Card className="p-6">
         <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
           <Smartphone className="w-5 h-5" />
           Token Maintenance
@@ -462,11 +472,7 @@ export function NotificationsManagement() {
             </Button>
           </div>
         </div>
-      </Card>
+      </Card>}
     </div>
   );
 }
-
-
-
-

@@ -31,6 +31,7 @@ import {
   Landmark,
   ShieldAlert,
   Megaphone,
+  Store,
 } from 'lucide-react';
 import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -109,6 +110,22 @@ const navItems: NavItem[] = [
       { title: 'Gift card rates', path: '/fees-rates/gift-card-rates' },
       { title: 'Review submissions', path: '/giftcards/submissions' },
     ]
+  },
+  {
+    title: 'Storefront',
+    path: '/storefront',
+    icon: <Store className="w-4 h-4" />,
+    featureKey: 'storefront',
+    sub_menu: [
+      { title: 'Overview', path: '/storefront/overview', superAdminOnly: true },
+      { title: 'Desks', path: '/storefront' },
+      { title: 'Self rate applications', path: '/storefront/applications' },
+      { title: 'Sales', path: '/storefront/sales' },
+      { title: 'Customer lookup', path: '/storefront/lookup' },
+      { title: 'Compliance', path: '/storefront/compliance' },
+      { title: 'Platform controls', path: '/storefront/settings' },
+      { title: 'Audit log', path: '/storefront/audit' },
+    ],
   },
   {
     title: 'Push Notifications',
@@ -215,6 +232,10 @@ const navItems: NavItem[] = [
   },
 ];
 
+// '/' starts every path, so the Dashboard only matches exactly.
+const navItemFor = (pathname: string) =>
+  navItems.find((item) => pathname === item.path || (item.path !== '/' && pathname.startsWith(`${item.path}/`)));
+
 export function DashboardLayout() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const location = useLocation();
@@ -222,7 +243,7 @@ export function DashboardLayout() {
   const { user } = useSelector((state: RootState) => state.auth);
   const { hasFeatureAccess } = usePermissions();
   const [title, setTitle] = useState(() => {
-    const currentNavItem = navItems.find(item => location.pathname.startsWith(item.path));
+    const currentNavItem = navItemFor(location.pathname);
     return currentNavItem ? currentNavItem.title : 'Dashboard';
   });
   const [breadcrumb, setBreadcrumb] = useState<string[]>([]);
@@ -240,9 +261,7 @@ export function DashboardLayout() {
   
   // Update title and reset state when location changes
   useEffect(() => {
-    const currentNavItem = navItems.find(item => 
-      location.pathname.startsWith(item.path)
-    );
+    const currentNavItem = navItemFor(location.pathname);
     if (currentNavItem) {
       setTitle(currentNavItem.title);
     }

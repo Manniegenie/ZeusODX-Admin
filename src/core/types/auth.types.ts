@@ -25,6 +25,7 @@ export interface FeatureAccess {
   feesAndRates: boolean;
   giftCards: boolean;
   banners: boolean;
+  storefront: boolean;
   blog: boolean;
   fundingAndBalances: boolean;
   pushNotifications: boolean;
