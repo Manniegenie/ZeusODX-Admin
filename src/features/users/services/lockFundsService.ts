@@ -6,7 +6,7 @@ import axios from '@/core/services/axios';
 
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
-export const LOCK_CURRENCIES = ['NGNZ', 'BTC', 'ETH', 'SOL', 'USDT', 'USDC', 'BNB', 'MATIC', 'TRX', 'TON'] as const;
+export const LOCK_CURRENCIES = ['NGNZ', 'BTC', 'ETH', 'SOL', 'USDT', 'USDC', 'BNB', 'MATIC', 'TRX'] as const;
 export const LOCK_DURATIONS = [3, 6, 9, 12] as const;
 
 export interface FundLock {

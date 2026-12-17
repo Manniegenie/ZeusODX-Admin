@@ -8,7 +8,6 @@ export const DEPOSIT_NETWORK_OPTIONS = [
   'ARBITRUM', // Arbitrum One
   'AVAXC',    // Avalanche C-Chain
   'BASE',     // Base (Coinbase L2)
-  'TON',      // TON Network (Toncoin)
 ];
 
 
