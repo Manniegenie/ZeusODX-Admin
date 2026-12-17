@@ -301,6 +301,7 @@ export function SaleDialog({ reference, open, onOpenChange, onChanged }: {
               {row('Customer', phone(sale.whatsapp))}
               {row('Coin', `${sale.amount ?? '—'} ${sale.coin} on ${sale.network}`)}
               {row('Deposit address', <code className="text-xs">{sale.address}</code>)}
+              {!!sale.deposit?.from?.length && row('Sent from', sale.deposit.from.join(', '))}
               {row('Deposit', sale.deposit?.transactionId
                 ? `${sale.deposit.transactionId} · ${sale.deposit.confirmedAt ? `confirmed ${when(sale.deposit.confirmedAt)}` : `seen ${when(sale.deposit.detectedAt || null)}, not confirmed yet`}`
                 : 'Not yet')}

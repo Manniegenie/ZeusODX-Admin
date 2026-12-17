@@ -239,7 +239,7 @@ export interface SaleDetail extends Sale {
   businessName: string | null;
   address: string;
   payoutAccount?: { accountNumber: string; bankCode: string; bankName: string; accountName: string };
-  deposit?: { transactionId: string | null; hash: string | null; amount: number | null; detectedAt?: string | null; confirmedAt: string | null };
+  deposit?: { transactionId: string | null; hash: string | null; from?: string[]; amount: number | null; detectedAt?: string | null; confirmedAt: string | null };
   quote?: { ngnPerCoin: number; quotedAt: string };
   sale?: { ok: boolean | null; error: string | null; at: string | null; early?: boolean; amount?: number | null };
   payout?: { idempotencyKey: string | null; providerId: string | null; error: string | null; requestedAt: string | null };
