@@ -94,6 +94,7 @@ export interface AdminNote { _id: string; text: string; by: string; at: string }
 export interface DeskCustomer {
   waId: string;
   displayName: string | null;
+  email?: string | null;
   firstSeenAt: string;
   lastSeenAt: string;
   lastTradeAt: string | null;
@@ -155,6 +156,7 @@ export interface CustomerProfile {
     desk: string | null;
     businessName: string | null;
     displayName: string | null;
+    email?: string | null;
     firstSeenAt: string;
     lastTradeAt: string | null;
     stats: { trades: number; completed: number; volumeNgn: number };

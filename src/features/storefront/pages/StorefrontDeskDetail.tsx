@@ -40,7 +40,7 @@ function DeskCustomers({ slug }: { slug: string }) {
         <TableBody>
           {rows.length === 0 ? <TableRow><TableCell colSpan={6} className="py-8 text-center text-muted-foreground">No customers.</TableCell></TableRow> : rows.map((c) => (
             <TableRow key={c.waId}>
-              <TableCell><Link to={`/storefront/lookup?q=${c.waId}`} className="font-medium hover:underline">{phone(c.waId)}</Link><div className="text-xs text-muted-foreground">{c.displayName || '—'}{c.tags.length ? ` · ${c.tags.join(', ')}` : ''}</div></TableCell>
+              <TableCell><Link to={`/storefront/lookup?q=${c.waId}`} className="font-medium hover:underline">{phone(c.waId)}</Link><div className="text-xs text-muted-foreground">{c.displayName || '—'}{c.email ? ` · ${c.email}` : ''}{c.tags.length ? ` · ${c.tags.join(', ')}` : ''}</div></TableCell>
               <TableCell className="text-right">{c.trades}</TableCell>
               <TableCell className="text-right">{c.completed}</TableCell>
               <TableCell className="text-right">{nairaShort(c.volumeNgn)}</TableCell>

@@ -53,6 +53,7 @@ function Profile({ p, onSale, onBlock }: { p: CustomerProfile; onSale: (ref: str
             </div>
             <div className="text-sm">
               {r.displayName ? <span className="font-medium">{r.displayName} · </span> : null}
+              {r.email ? <span>{r.email} · </span> : null}
               {r.stats.completed} paid · {nairaShort(r.stats.volumeNgn)} · last trade {when(r.lastTradeAt)}
             </div>
             {r.accounts.length ? (
