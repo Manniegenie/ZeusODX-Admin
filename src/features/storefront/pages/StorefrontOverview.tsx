@@ -68,7 +68,7 @@ export function StorefrontOverview() {
   const p = data?.previous;
   const kpis = t && p ? [
     { label: 'Trade Volume (NGN)', value: nairaShort(t.volumeNgn), now: t.volumeNgn, before: p.volumeNgn },
-    { label: 'ZeusODX profit', value: nairaShort(t.profitNgn ?? 0), now: t.profitNgn ?? 0, before: p.profitNgn ?? 0, hint: t.unpricedTrades ? `${t.unpricedTrades} sale${t.unpricedTrades === 1 ? '' : 's'} without a recorded profit (before 18 Dec, or Obiex gave no price)` : undefined },
+    { label: 'Profit', value: nairaShort(t.profitNgn ?? 0), now: t.profitNgn ?? 0, before: p.profitNgn ?? 0, hint: t.unpricedTrades ? `${t.unpricedTrades} sale${t.unpricedTrades === 1 ? '' : 's'} without a recorded profit (sold before profit was recorded)` : undefined },
     { label: 'Total Trades', value: t.trades.toLocaleString(), now: t.trades, before: p.trades },
     { label: 'ZeusODX fees (Self rate)', value: nairaShort(t.feesNgn), now: t.feesNgn, before: p.feesNgn },
     { label: 'Owner earnings', value: nairaShort(t.earningsNgn), now: t.earningsNgn, before: p.earningsNgn },
@@ -173,7 +173,7 @@ export function StorefrontOverview() {
         <div className="mb-3 font-semibold">Top desks</div>
         <Table>
           <TableHeader>
-            <TableRow><TableHead>Desk</TableHead><TableHead>Rate</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Trades</TableHead><TableHead className="text-right">Volume</TableHead><TableHead className="text-right">Fees</TableHead><TableHead className="text-right">Owner earnings</TableHead><TableHead className="text-right">ZeusODX profit</TableHead></TableRow>
+            <TableRow><TableHead>Desk</TableHead><TableHead>Rate</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Trades</TableHead><TableHead className="text-right">Volume</TableHead><TableHead className="text-right">Fees</TableHead><TableHead className="text-right">Owner earnings</TableHead><TableHead className="text-right">Profit</TableHead></TableRow>
           </TableHeader>
           <TableBody>
             {(data?.topDesks || []).length === 0 ? (
