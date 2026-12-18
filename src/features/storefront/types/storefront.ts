@@ -116,7 +116,7 @@ export interface AuditEntry {
 }
 
 export type AlertType = 'LARGE_TRADE' | 'VELOCITY' | 'LATE_PAYOUT' | 'DEPOSIT_FAILED' | 'PAYOUT_FAILED' | 'SPLIT_PAYOUT' | 'COMPLAINTS';
-export const ALERT_LABEL: Record<AlertType, string> = { LARGE_TRADE: 'Large trade', VELOCITY: 'Many trades quickly', LATE_PAYOUT: 'Possible double payout', DEPOSIT_FAILED: 'Deposit failed after we sold it', PAYOUT_FAILED: 'Bank sent the payout back', SPLIT_PAYOUT: 'Split to 3 or more names', COMPLAINTS: 'Many support tickets' };
+export const ALERT_LABEL: Record<AlertType, string> = { LARGE_TRADE: 'Large trade', VELOCITY: 'Many trades quickly', LATE_PAYOUT: 'Possible double payout', DEPOSIT_FAILED: 'Deposit failed after we sold it', PAYOUT_FAILED: 'Bank sent the payout back', SPLIT_PAYOUT: 'Split to 3 or more names', COMPLAINTS: 'Many tickets or complaints' };
 export interface Alert {
   _id: string;
   id?: string;
@@ -289,9 +289,9 @@ export interface DeskUpdate {
 }
 
 // ── Support: problems desk customers raised with Stella about their sale ──
-export type TicketKind = 'NOT_PAID' | 'WRONG_AMOUNT' | 'DEPOSIT_NOT_SEEN' | 'SPLIT_PROBLEM' | 'OTHER';
+export type TicketKind = 'NOT_PAID' | 'WRONG_AMOUNT' | 'DEPOSIT_NOT_SEEN' | 'SPLIT_PROBLEM' | 'OTHER' | 'DESK_COMPLAINT';
 export const TICKET_KIND_LABEL: Record<TicketKind, string> = {
-  NOT_PAID: 'Not paid', WRONG_AMOUNT: 'Wrong amount', DEPOSIT_NOT_SEEN: 'Crypto not seen', SPLIT_PROBLEM: 'Split payout', OTHER: 'Other',
+  NOT_PAID: 'Not paid', WRONG_AMOUNT: 'Wrong amount', DEPOSIT_NOT_SEEN: 'Crypto not seen', SPLIT_PROBLEM: 'Split payout', OTHER: 'Other', DESK_COMPLAINT: 'Complaint about the desk',
 };
 export interface TicketFacts {
   status: SaleStatus;

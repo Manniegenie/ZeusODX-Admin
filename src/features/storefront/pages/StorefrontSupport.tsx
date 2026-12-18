@@ -233,7 +233,7 @@ export function StorefrontSupport() {
   useEffect(() => { titleCtx?.setTitle('Storefront support'); }, [titleCtx]);
 
   const load = useCallback(() => {
-    StorefrontService.tickets({ status, kind, search: query, page }).then((r) => { setRows(r.items); setTotal(r.total); }).catch((err) => toast.error(errorMessage(err)));
+    StorefrontService.tickets({ status, kind, page, ...(query.startsWith('@') ? { slug: query.slice(1).toLowerCase() } : { search: query }) }).then((r) => { setRows(r.items); setTotal(r.total); }).catch((err) => toast.error(errorMessage(err)));
   }, [status, kind, query, page]);
   useEffect(() => { load(); }, [load]);
 
@@ -242,7 +242,7 @@ export function StorefrontSupport() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-semibold">Support</h1>
-          <p className="text-muted-foreground">Problems desk customers raised with Stella about their sale: payouts, amounts, deposits. Complaints about a desk itself aren't logged.</p>
+          <p className="text-muted-foreground">Problems desk customers raised with Stella about their sale: payouts, amounts, deposits. Complaints about a desk itself are here too: filter by “Complaint about the desk” and search @desk to see one desk's.</p>
         </div>
         <Button variant="outline" onClick={load}><RefreshCw className="h-4 w-4" /></Button>
       </div>
@@ -257,7 +257,7 @@ export function StorefrontSupport() {
             <SelectContent><SelectItem value="all">All problems</SelectItem>{(Object.keys(TICKET_KIND_LABEL) as TicketKind[]).map((k) => <SelectItem key={k} value={k}>{TICKET_KIND_LABEL[k]}</SelectItem>)}</SelectContent>
           </Select>
           <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); setPage(1); setQuery(search.trim()); }}>
-            <Input className="w-64" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Ticket, sale reference or number" />
+            <Input className="w-64" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Ticket, sale, number or @desk" />
             <Button type="submit" variant="outline">Search</Button>
           </form>
         </div>
