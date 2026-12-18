@@ -115,8 +115,8 @@ export interface AuditEntry {
   createdAt: string;
 }
 
-export type AlertType = 'LARGE_TRADE' | 'VELOCITY' | 'LATE_PAYOUT' | 'DEPOSIT_FAILED' | 'PAYOUT_FAILED' | 'SPLIT_PAYOUT';
-export const ALERT_LABEL: Record<AlertType, string> = { LARGE_TRADE: 'Large trade', VELOCITY: 'Many trades quickly', LATE_PAYOUT: 'Possible double payout', DEPOSIT_FAILED: 'Deposit failed after we sold it', PAYOUT_FAILED: 'Bank sent the payout back', SPLIT_PAYOUT: 'Split to 3 or more names' };
+export type AlertType = 'LARGE_TRADE' | 'VELOCITY' | 'LATE_PAYOUT' | 'DEPOSIT_FAILED' | 'PAYOUT_FAILED' | 'SPLIT_PAYOUT' | 'COMPLAINTS';
+export const ALERT_LABEL: Record<AlertType, string> = { LARGE_TRADE: 'Large trade', VELOCITY: 'Many trades quickly', LATE_PAYOUT: 'Possible double payout', DEPOSIT_FAILED: 'Deposit failed after we sold it', PAYOUT_FAILED: 'Bank sent the payout back', SPLIT_PAYOUT: 'Split to 3 or more names', COMPLAINTS: 'Many support tickets' };
 export interface Alert {
   _id: string;
   id?: string;
@@ -261,6 +261,7 @@ export interface Summary {
   todaySales: number;
   todayVolumeNgn: number | null; // super admins only
   openAlerts: number;
+  openTickets?: number;
   heldPayouts: number;
   killSwitch: PlatformSettings['killSwitch'];
   withdrawalsDisabled: boolean;
@@ -285,4 +286,47 @@ export interface DeskUpdate {
   feePct?: number;
   feeMinNgn?: number;
   feeMaxNgn?: number;
+}
+
+// ── Support: problems desk customers raised with Stella about their sale ──
+export type TicketKind = 'NOT_PAID' | 'WRONG_AMOUNT' | 'DEPOSIT_NOT_SEEN' | 'SPLIT_PROBLEM' | 'OTHER';
+export const TICKET_KIND_LABEL: Record<TicketKind, string> = {
+  NOT_PAID: 'Not paid', WRONG_AMOUNT: 'Wrong amount', DEPOSIT_NOT_SEEN: 'Crypto not seen', SPLIT_PROBLEM: 'Split payout', OTHER: 'Other',
+};
+export interface TicketFacts {
+  status: SaleStatus;
+  coin: string;
+  network: string;
+  amount: number | null;
+  depositHash: string | null;
+  depositSeenAt: string | null;
+  depositConfirmedAt: string | null;
+  ngnPerCoin: number | null;
+  naira: number | null;
+  transferFeeNgn: number | null;
+  payTo: string | null;
+  payouts: { amountNgn: number; bankName: string; account: string; accountName: string; outcome: string | null; bankStatus: string | null; providerId: string | null; sentAt: string | null; key: string }[];
+  paidAt: string | null;
+  reviewReason: string | null;
+}
+export interface Ticket {
+  reference: string;
+  kind: TicketKind;
+  status: 'OPEN' | 'RESOLVED';
+  desk: string | null;
+  businessName: string | null;
+  whatsapp: string;
+  saleReference: string | null;
+  said: { text: string; at: string }[];
+  details: { txHash: string | null; coin: string | null; amount: number | null; expectedNgn: number | null };
+  facts: TicketFacts | null;
+  replies: { text: string; by: string; at: string }[];
+  resolution: { note: string; by: string; at: string } | null;
+  createdAt: string;
+  updatedAt: string;
+}
+export interface TicketDetail extends Ticket {
+  deskStatus: DeskStatus | null;
+  sale: (Sale & { payouts?: SaleDetail['payouts']; payoutAccount?: SaleDetail['payoutAccount']; deposit?: SaleDetail['deposit'] }) | null;
+  otherTickets: { reference: string; kind: TicketKind; status: 'OPEN' | 'RESOLVED'; createdAt: string; saleReference: string | null }[];
 }

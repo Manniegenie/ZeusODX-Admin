@@ -2,7 +2,7 @@ import axios from '@/core/services/axios';
 import type {
   AdminNote, Alert, AlertType, ApplicationRow, AuditEntry, Block, BlockKind, Desk, DeskCustomer, DeskDetail, DeskUpdate,
   Lookup, Overview, Paged, PlatformSettings, ResolveOutcome, RiskFlag, Sale, SaleDetail, SaleStatus, SelfRateChecks,
-  SettingKey, Summary,
+  SettingKey, Summary, Ticket, TicketDetail, TicketKind,
 } from '../types/storefront';
 
 // ZeusODX-server: adminRoutes/storefront.js
@@ -155,6 +155,27 @@ export const StorefrontService = {
 
   async ackAlert(id: string, note: string): Promise<Alert> {
     const { data } = await axios.post(`${API}/alerts/${id}/ack`, { note });
+    return data.data;
+  },
+
+  // ── Support ──
+  async tickets(params: { status?: 'OPEN' | 'RESOLVED' | 'all'; kind?: TicketKind | 'all'; slug?: string; search?: string; page?: number }): Promise<Paged<Ticket>> {
+    const { data } = await axios.get(`${API}/tickets${qs({ ...params, status: params.status === 'all' ? 'all' : params.status, limit: 25 })}`);
+    return { page: data.data.page, limit: data.data.limit, total: data.data.total, items: data.data.tickets };
+  },
+
+  async ticket(reference: string): Promise<TicketDetail> {
+    const { data } = await axios.get(`${API}/tickets/${encodeURIComponent(reference)}`);
+    return data.data;
+  },
+
+  async replyTicket(reference: string, message: string): Promise<Ticket> {
+    const { data } = await axios.post(`${API}/tickets/${encodeURIComponent(reference)}/reply`, { message });
+    return data.data;
+  },
+
+  async resolveTicket(reference: string, note: string, message?: string): Promise<Ticket> {
+    const { data } = await axios.post(`${API}/tickets/${encodeURIComponent(reference)}/resolve`, { note, message });
     return data.data;
   },
 

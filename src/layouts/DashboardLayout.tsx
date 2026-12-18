@@ -122,6 +122,7 @@ const navItems: NavItem[] = [
       { title: 'Self rate applications', path: '/storefront/applications' },
       { title: 'Sales', path: '/storefront/sales' },
       { title: 'Customer lookup', path: '/storefront/lookup' },
+      { title: 'Support', path: '/storefront/support' },
       { title: 'Compliance', path: '/storefront/compliance' },
       { title: 'Platform controls', path: '/storefront/settings' },
       { title: 'Audit log', path: '/storefront/audit' },

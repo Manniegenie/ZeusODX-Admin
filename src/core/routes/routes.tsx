@@ -73,6 +73,7 @@ import { SelfRateApplications } from '@/features/storefront/pages/SelfRateApplic
 import { StorefrontSales } from '@/features/storefront/pages/StorefrontSales';
 import { CustomerLookup } from '@/features/storefront/pages/CustomerLookup';
 import { StorefrontCompliance } from '@/features/storefront/pages/StorefrontCompliance';
+import { StorefrontSupport } from '@/features/storefront/pages/StorefrontSupport';
 import { PlatformControls } from '@/features/storefront/pages/PlatformControls';
 import { StorefrontAudit } from '@/features/storefront/pages/StorefrontAudit';
 
@@ -352,6 +353,10 @@ export const router = createBrowserRouter([
           {
             path: 'storefront/compliance',
             element: <StorefrontCompliance />,
+          },
+          {
+            path: 'storefront/support',
+            element: <StorefrontSupport />,
           },
           {
             path: 'storefront/settings',

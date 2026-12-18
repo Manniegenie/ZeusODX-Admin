@@ -115,6 +115,7 @@ export function PlatformBanner({ summary }: { summary: Summary | null }) {
   if (ks?.payouts || summary.withdrawalsDisabled) items.push(`Payouts are held${summary.heldPayouts ? ` (${summary.heldPayouts} waiting)` : ''}`);
   if (summary.disabledPairs?.length) items.push(`Switched off: ${summary.disabledPairs.join(', ')}`);
   if (summary.openAlerts) items.push(`${summary.openAlerts} open alert${summary.openAlerts === 1 ? '' : 's'}`);
+  if (summary.openTickets) items.push(`${summary.openTickets} support ticket${summary.openTickets === 1 ? '' : 's'} open`);
   if (!items.length) return null;
   const urgent = ks?.selling || ks?.payouts || summary.withdrawalsDisabled;
   return (
@@ -122,6 +123,7 @@ export function PlatformBanner({ summary }: { summary: Summary | null }) {
       <AlertTriangle className="h-4 w-4 shrink-0" />
       {items.map((i) => <span key={i}>{i}</span>)}
       <span className="ml-auto flex gap-3">
+        {summary.openTickets ? <Link to="/storefront/support" className="font-medium underline">Support</Link> : null}
         {summary.openAlerts ? <Link to="/storefront/compliance" className="font-medium underline">Alerts</Link> : null}
         {urgent || summary.disabledPairs?.length ? <Link to="/storefront/settings" className="font-medium underline">Platform controls</Link> : null}
       </span>
