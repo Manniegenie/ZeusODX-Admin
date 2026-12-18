@@ -26,7 +26,7 @@ export function NotificationsManagement() {
   // The server enforces both: super admins and moderators send (with a 2FA
   // code each time); admins and super admins clear push tokens.
   const { role } = usePermissions();
-  const canSend = role === 'super_admin' || role === 'moderator';
+  const canSend = role === 'super_admin' || role === 'admin' || role === 'moderator';
   const canClearTokens = role === 'super_admin' || role === 'admin';
   const [loading, setLoading] = useState(false);
   const [stats, setStats] = useState<NotificationStats | null>(null);
@@ -259,7 +259,7 @@ export function NotificationsManagement() {
         </Card>
       )}
 
-      {!canSend && <Card className="p-6 text-sm text-gray-600">Only super admins and moderators can send push notifications.</Card>}
+      {!canSend && <Card className="p-6 text-sm text-gray-600">Only super admins, admins and moderators can send push notifications.</Card>}
 
       {/* Send Notification Form */}
       {canSend && <>
