@@ -176,16 +176,16 @@ export interface Lookup {
   profiles: CustomerProfile[];
 }
 
-export interface PeriodTotals { trades: number; volumeNgn: number; feesNgn: number; earningsNgn: number; customers: number; activeDesks: number }
+export interface PeriodTotals { trades: number; volumeNgn: number; feesNgn: number; earningsNgn: number; customers: number; activeDesks: number; /** What ZeusODX kept (absent before the server recorded it). */ profitNgn?: number; /** Paid sales with no recorded profit. */ unpricedTrades?: number }
 export interface Overview {
   days: number;
   totals: PeriodTotals;
   previous: PeriodTotals;
-  series: { day: string; trades: number; volumeNgn: number; feesNgn: number; activeDesks: number }[];
+  series: { day: string; trades: number; volumeNgn: number; feesNgn: number; profitNgn?: number; activeDesks: number }[];
   byCoin: { coin: string; trades: number; volumeNgn: number }[];
-  byMode: { rateMode: 'ZEUS' | 'SELF'; trades: number; volumeNgn: number; feesNgn: number; earningsNgn: number }[];
+  byMode: { rateMode: 'ZEUS' | 'SELF'; trades: number; volumeNgn: number; feesNgn: number; earningsNgn: number; profitNgn?: number }[];
   byStatus: Partial<Record<SaleStatus, number>>;
-  topDesks: { slug: string; businessName: string | null; rateMode: RateMode; status: DeskStatus; trades: number; volumeNgn: number; feesNgn: number; earningsNgn: number }[];
+  topDesks: { slug: string; businessName: string | null; rateMode: RateMode; status: DeskStatus; trades: number; volumeNgn: number; feesNgn: number; earningsNgn: number; profitNgn?: number }[];
   reviewRate: number;
   deposits: number;
   newDesks: number;

@@ -68,6 +68,7 @@ export function StorefrontOverview() {
   const p = data?.previous;
   const kpis = t && p ? [
     { label: 'Trade Volume (NGN)', value: nairaShort(t.volumeNgn), now: t.volumeNgn, before: p.volumeNgn },
+    { label: 'ZeusODX profit', value: nairaShort(t.profitNgn ?? 0), now: t.profitNgn ?? 0, before: p.profitNgn ?? 0, hint: t.unpricedTrades ? `${t.unpricedTrades} sale${t.unpricedTrades === 1 ? '' : 's'} without a recorded profit (before 18 Dec, or Obiex gave no price)` : undefined },
     { label: 'Total Trades', value: t.trades.toLocaleString(), now: t.trades, before: p.trades },
     { label: 'ZeusODX fees (Self rate)', value: nairaShort(t.feesNgn), now: t.feesNgn, before: p.feesNgn },
     { label: 'Owner earnings', value: nairaShort(t.earningsNgn), now: t.earningsNgn, before: p.earningsNgn },
@@ -96,7 +97,7 @@ export function StorefrontOverview() {
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
         {kpis.map((k) => (
-          <Stat key={k.label} label={k.label} value={k.value} note={<Delta now={k.now} before={k.before} />} />
+          <Stat key={k.label} label={k.label} value={k.value} note={<><Delta now={k.now} before={k.before} />{'hint' in k && k.hint ? <div className="text-xs text-muted-foreground mt-1">{k.hint}</div> : null}</>} />
         ))}
       </div>
 
@@ -149,7 +150,7 @@ export function StorefrontOverview() {
           {(data?.byMode || []).map((m) => (
             <div key={m.rateMode} className="flex items-start justify-between text-sm">
               <RateModeLabel mode={m.rateMode} />
-              <div className="text-right"><div className="font-medium">{nairaShort(m.volumeNgn)}</div><div className="text-xs text-muted-foreground">{m.trades} trades · fees {nairaShort(m.feesNgn)}</div></div>
+              <div className="text-right"><div className="font-medium">{nairaShort(m.volumeNgn)}</div><div className="text-xs text-muted-foreground">{m.trades} trades · fees {nairaShort(m.feesNgn)} · profit {nairaShort(m.profitNgn ?? 0)}</div></div>
             </div>
           ))}
           <div className="border-t pt-3 text-sm">
@@ -172,11 +173,11 @@ export function StorefrontOverview() {
         <div className="mb-3 font-semibold">Top desks</div>
         <Table>
           <TableHeader>
-            <TableRow><TableHead>Desk</TableHead><TableHead>Rate</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Trades</TableHead><TableHead className="text-right">Volume</TableHead><TableHead className="text-right">Fees</TableHead><TableHead className="text-right">Owner earnings</TableHead></TableRow>
+            <TableRow><TableHead>Desk</TableHead><TableHead>Rate</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Trades</TableHead><TableHead className="text-right">Volume</TableHead><TableHead className="text-right">Fees</TableHead><TableHead className="text-right">Owner earnings</TableHead><TableHead className="text-right">ZeusODX profit</TableHead></TableRow>
           </TableHeader>
           <TableBody>
             {(data?.topDesks || []).length === 0 ? (
-              <TableRow><TableCell colSpan={7} className="py-8 text-center text-muted-foreground">{loading ? 'Loading…' : 'No paid sales in this period.'}</TableCell></TableRow>
+              <TableRow><TableCell colSpan={8} className="py-8 text-center text-muted-foreground">{loading ? 'Loading…' : 'No paid sales in this period.'}</TableCell></TableRow>
             ) : data!.topDesks.map((d) => (
               <TableRow key={d.slug}>
                 <TableCell><Link to={`/storefront/desks/${d.slug}`} className="font-medium hover:underline">@{d.slug}</Link><div className="text-xs text-muted-foreground">{d.businessName || '—'}</div></TableCell>
@@ -186,6 +187,7 @@ export function StorefrontOverview() {
                 <TableCell className="text-right">{nairaShort(d.volumeNgn)}</TableCell>
                 <TableCell className="text-right">{nairaShort(d.feesNgn)}</TableCell>
                 <TableCell className="text-right">{nairaShort(d.earningsNgn)}</TableCell>
+                <TableCell className="text-right">{nairaShort(d.profitNgn ?? 0)}</TableCell>
               </TableRow>
             ))}
           </TableBody>
