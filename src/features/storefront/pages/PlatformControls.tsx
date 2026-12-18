@@ -21,6 +21,7 @@ const SETTING_INFO: Record<SettingKey, { label: string; hint: string; group: 'Se
   newDeskPerTradeMaxNgn: { label: 'New desk per-trade limit (₦)', hint: 'Applied when a desk opens', group: 'Desks' },
   newDeskDailyMaxNgn: { label: 'New desk daily limit (₦)', hint: 'Applied when a desk opens', group: 'Desks' },
   minPayoutNgn: { label: 'Minimum payout (₦)', hint: 'Smaller sales go to review instead of being paid', group: 'Desks' },
+  transferFeeNgn: { label: 'Transfer fee per payout (₦)', hint: "Taken from the customer's naira for each bank transfer (a split sale pays one per account)", group: 'Desks' },
   earlySellMaxNgn: { label: 'Sell at detection up to (₦)', hint: 'ZeusODX rate USDT/USDC deposits are sold as soon as they’re seen (paid once confirmed); 0 turns it off', group: 'Desks' },
   quoteHonourMinutes: { label: 'Honour quotes for (minutes)', hint: 'An owner can’t lower their rate for this long after quoting (default 10); 0 turns it off', group: 'Desks' },
   largeTradeNgn: { label: 'Large trade (₦)', hint: 'Payouts at or above this raise an alert; 0 turns it off', group: 'Alerts' },

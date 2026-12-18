@@ -310,9 +310,16 @@ export function SaleDialog({ reference, open, onOpenChange, onChanged }: {
                 : `Quoted ${naira(sale.quote?.ngnPerCoin)} (guide)`)}
               {row('Customer gets', naira(sale.settlement?.customerNgn))}
               {sale.rateMode === 'SELF' ? row('Fee', naira(sale.settlement?.feeNgn)) : row('Owner earning', naira(sale.settlement?.ownerEarningNgn))}
-              {row('Pay to', sale.payoutAccount ? `${sale.payoutAccount.bankName} ${sale.payoutAccount.accountNumber} · ${sale.payoutAccount.accountName}` : 'Not chosen yet')}
+              {sale.payouts && sale.payouts.length > 1
+                ? row('Paid to', <div className="space-y-1 text-right">{sale.payouts.map((p) => (
+                    <div key={p.idempotencyKey}>{naira(p.amountNgn)} → {p.bankName} {p.accountNumber} · {p.accountName} <span className="text-muted-foreground">({p.outcome === 'PAID' ? `sent${p.bankStatus ? `, bank: ${p.bankStatus}` : ''}` : p.outcome === 'FAILED' ? `failed: ${p.error}` : p.outcome === 'UNKNOWN' ? `unclear, check ${p.idempotencyKey}` : 'not sent'})</span></div>
+                  ))}</div>)
+                : row('Pay to', sale.payoutAccount ? `${sale.payoutAccount.bankName} ${sale.payoutAccount.accountNumber} · ${sale.payoutAccount.accountName}` : 'Not chosen yet')}
+              {!sale.payouts?.length && !!sale.splits?.length && row('Split asked for', sale.splits.map((x) => `${naira(x.amountNgn)} → ${x.bankName} ${x.accountNumber} · ${x.accountName}`).join('; ') + '; the rest to the account above')}
+              {!!sale.settlement?.transferFeeNgn && row('Transfer fees', `${naira(sale.settlement.transferFeeNgn)} (from the customer's naira)`)}
+              {!!sale.settlement?.splitDropped && row('Split not used', sale.settlement.splitDropped)}
               {sale.rateMode === 'ZEUS' ? row('Sale on Obiex', sale.sale?.ok === true ? `Done ${when(sale.sale.at)}${sale.sale.early ? ' (when the deposit was first seen, before it confirmed)' : ''}` : sale.sale?.ok === false ? `Failed: ${sale.sale.error}` : '—') : null}
-              {sale.rateMode === 'SELF' ? row('Owner NGNZ', sale.selfRateFunds?.debitedAt ? `Debited ${naira(sale.selfRateFunds.debitNgn)} ${when(sale.selfRateFunds.debitedAt)}${sale.selfRateFunds.refundedAt ? ` · refunded ${when(sale.selfRateFunds.refundedAt)}` : ''}` : 'Not debited') : null}
+              {sale.rateMode === 'SELF' ? row('Owner NGNZ', sale.selfRateFunds?.debitedAt ? `Debited ${naira(sale.selfRateFunds.debitNgn)} ${when(sale.selfRateFunds.debitedAt)}${sale.selfRateFunds.refundedAt ? ` · refunded ${when(sale.selfRateFunds.refundedAt)}` : sale.selfRateFunds.refundedNgn ? ` · ${naira(sale.selfRateFunds.refundedNgn)} given back (not sent)` : ''}` : 'Not debited') : null}
               {row('Payout', sale.payout?.providerId ? `Sent (${sale.payout.providerId})` : sale.payout?.error ? `Failed: ${sale.payout.error}` : '—')}
               {row('Opened', when(sale.createdAt))}
               {row('Paid', when(sale.paidAt))}

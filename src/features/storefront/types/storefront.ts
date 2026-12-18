@@ -115,8 +115,8 @@ export interface AuditEntry {
   createdAt: string;
 }
 
-export type AlertType = 'LARGE_TRADE' | 'VELOCITY' | 'LATE_PAYOUT' | 'DEPOSIT_FAILED' | 'PAYOUT_FAILED';
-export const ALERT_LABEL: Record<AlertType, string> = { LARGE_TRADE: 'Large trade', VELOCITY: 'Many trades quickly', LATE_PAYOUT: 'Possible double payout', DEPOSIT_FAILED: 'Deposit failed after we sold it', PAYOUT_FAILED: 'Bank sent the payout back' };
+export type AlertType = 'LARGE_TRADE' | 'VELOCITY' | 'LATE_PAYOUT' | 'DEPOSIT_FAILED' | 'PAYOUT_FAILED' | 'SPLIT_PAYOUT';
+export const ALERT_LABEL: Record<AlertType, string> = { LARGE_TRADE: 'Large trade', VELOCITY: 'Many trades quickly', LATE_PAYOUT: 'Possible double payout', DEPOSIT_FAILED: 'Deposit failed after we sold it', PAYOUT_FAILED: 'Bank sent the payout back', SPLIT_PAYOUT: 'Split to 3 different names' };
 export interface Alert {
   _id: string;
   id?: string;
@@ -194,7 +194,7 @@ export interface Overview {
 
 export const SETTING_KEYS = [
   'selfFeePct', 'selfFeeMinNgn', 'selfFeeMaxNgn', 'selfMinCoverNgn', 'maxMarkdownNgnPerUsd',
-  'newDeskPerTradeMaxNgn', 'newDeskDailyMaxNgn', 'minPayoutNgn', 'quoteHonourMinutes', 'earlySellMaxNgn', 'largeTradeNgn', 'velocityCount', 'velocityWindowMinutes',
+  'newDeskPerTradeMaxNgn', 'newDeskDailyMaxNgn', 'minPayoutNgn', 'transferFeeNgn', 'quoteHonourMinutes', 'earlySellMaxNgn', 'largeTradeNgn', 'velocityCount', 'velocityWindowMinutes',
 ] as const;
 export type SettingKey = (typeof SETTING_KEYS)[number];
 
@@ -232,18 +232,22 @@ export interface Sale {
   payoutUncertain?: boolean; // sent to Obiex, result unknown: check before paying again
   payoutKey?: string | null;
   resolution: { outcome: ResolveOutcome; note: string; by: string; at: string } | null;
-  settlement?: { ngnPerCoin?: number; customerNgn?: number; ownerEarningNgn?: number | null; feeNgn?: number; rateAt?: string; basis?: 'LIVE' | 'QUOTE_HONOURED' | 'LOCKED_AT_DETECTION' | null };
+  settlement?: { ngnPerCoin?: number; customerNgn?: number; ownerEarningNgn?: number | null; feeNgn?: number; rateAt?: string; basis?: 'LIVE' | 'QUOTE_HONOURED' | 'LOCKED_AT_DETECTION' | null; transferFeeNgn?: number | null; splitDropped?: string | null };
 }
 
 export interface SaleDetail extends Sale {
   businessName: string | null;
   address: string;
   payoutAccount?: { accountNumber: string; bankCode: string; bankName: string; accountName: string };
+  /** Split payout: the extra accounts the customer asked for (the rest went to payoutAccount). */
+  splits?: { accountNumber: string; bankName: string; accountName: string; amountNgn: number }[];
+  /** One bank transfer per account, in order. */
+  payouts?: { accountNumber: string; bankName: string; accountName: string; amountNgn: number; idempotencyKey: string; providerId: string | null; outcome: 'PAID' | 'FAILED' | 'UNKNOWN' | null; error: string | null; bankStatus: string | null; requestedAt: string | null }[];
   deposit?: { transactionId: string | null; hash: string | null; from?: string[]; amount: number | null; detectedAt?: string | null; confirmedAt: string | null };
   quote?: { ngnPerCoin: number; quotedAt: string };
   sale?: { ok: boolean | null; error: string | null; at: string | null; early?: boolean; amount?: number | null };
   payout?: { idempotencyKey: string | null; providerId: string | null; error: string | null; requestedAt: string | null };
-  selfRateFunds?: { debitNgn: number | null; debitedAt: string | null; refundedAt: string | null; coinCreditedAt: string | null };
+  selfRateFunds?: { debitNgn: number | null; debitedAt: string | null; refundedAt: string | null; refundedNgn?: number | null; coinCreditedAt: string | null };
   openedByDeposit?: boolean;
   updatedAt?: string;
 }
