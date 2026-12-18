@@ -7,71 +7,77 @@
    ZeusODX Admin - Consolidated Styles
    ============================================ */
 
+@font-face { font-family: 'Manrope'; src: url('/fonts/Manrope_400Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Manrope'; src: url('/fonts/Manrope_500Medium.ttf') format('truetype'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Manrope'; src: url('/fonts/Manrope_600SemiBold.ttf') format('truetype'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Manrope'; src: url('/fonts/Manrope_700Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+
+/* ============================================
+   ZeusODX Admin: the same palette as the app (ZeusODX/design/tokens.ts).
+   Solid colours only. Brand purple fills buttons and the hero card;
+   accent is for links, selected items and icons.
+   ============================================ */
 :root {
-  /* Border radius */
-  --radius: 0.625rem;
+  --radius: 1rem; /* 16px, the app's radius.md */
 
-  /* Core colors */
-  --background: #FFFFFF;
-  --foreground: #1A1A1A;
-
-  /* Card */
+  --background: #F5F6FA;
+  --foreground: #151A23;
   --card: #FFFFFF;
-  --card-foreground: #1A1A1A;
-
-  /* Popover */
+  --card-foreground: #151A23;
+  --raised: #ECEEF5; /* things on a card */
   --popover: #FFFFFF;
-  --popover-foreground: #1A1A1A;
+  --popover-foreground: #151A23;
 
-  /* Primary - Purple */
-  --primary: #35297F;
+  --primary: #35297F; /* brand: buttons, hero card */
   --primary-foreground: #FFFFFF;
+  --brand-shape: rgba(113,95,230,0.3);
+  --brand-overlay: rgba(255,255,255,0.16);
+  --link: #5140B8; /* accent */
+  --accent-soft: #E7E3FB;
 
-  /* Secondary - Light Purple */
-  --secondary: #7C6BFF;
-  --secondary-foreground: #FFFFFF;
+  --secondary: #ECEEF5;
+  --secondary-foreground: #151A23;
+  --muted: #ECEEF5;
+  --muted-foreground: #5F6779;
+  --soft-foreground: #3D4558;
+  --accent: #E7E3FB;
+  --accent-foreground: #35297F;
 
-  /* Muted */
-  --muted: #9B9B9B;
-  --muted-foreground: #6B6B6B;
-
-  /* Accent - Pink */
-  --accent: #FF6B9D;
-  --accent-foreground: #FFFFFF;
-
-  /* Destructive - Red */
-  --destructive: #FF4444;
+  --destructive: #B42318;
   --destructive-foreground: #FFFFFF;
+  --border: #DDE1EB;
+  --input: #DDE1EB;
+  --ring: #5140B8;
 
-  /* Border & Input */
-  --border: #E5E5E5;
-  --input: #E5E5E5;
-  --ring: #35297F;
+  --success: #0B7A4B;
+  --success-bg: #DDF5EA;
+  --warning: #7A4D00;
+  --warning-bg: #FFF6E3;
+  --error: #B42318;
+  --error-bg: #FCE4E2;
 
-  /* Status colors */
-  --success: #00C851;
-  --warning: #FF8800;
-  --error: #FF4444;
+  --tone-violet: #5140B8; --tone-violet-bg: #E7E3FB;
+  --tone-amber: #955F00;  --tone-amber-bg: #FFF0D1;
+  --tone-rose: #B4234E;   --tone-rose-bg: #FCE4EA;
+  --tone-blue: #1D5FC2;   --tone-blue-bg: #E1ECFC;
+  --tone-green: #0B7A4B;  --tone-green-bg: #DDF5EA;
 
-  /* Charts */
-  --chart-1: #35297F;
-  --chart-2: #7C6BFF;
-  --chart-3: #FF6B9D;
-  --chart-4: #00C851;
-  --chart-5: #FF8800;
+  --chart-1: #5140B8;
+  --chart-2: #1D5FC2;
+  --chart-3: #B4234E;
+  --chart-4: #0B7A4B;
+  --chart-5: #955F00;
 
-  /* Sidebar */
   --sidebar: #FFFFFF;
-  --sidebar-foreground: #1A1A1A;
+  --sidebar-foreground: #151A23;
   --sidebar-primary: #35297F;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #7C6BFF;
-  --sidebar-accent-foreground: #FFFFFF;
-  --sidebar-border: #E5E5E5;
-  --sidebar-ring: #35297F;
+  --sidebar-accent: #E7E3FB;
+  --sidebar-accent-foreground: #35297F;
+  --sidebar-border: #DDE1EB;
+  --sidebar-ring: #5140B8;
 
-  /* Typography */
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font-family: 'Manrope', system-ui, -apple-system, Helvetica, Arial, sans-serif;
   line-height: 1.5;
   font-weight: 400;
   color-scheme: light;
@@ -81,71 +87,63 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* ============================================
-   Dark Mode — Light Navy Slate palette
-   Soft, readable, not harsh black
-   ============================================ */
 .dark {
   color-scheme: dark;
 
-  /* Backgrounds — layered navy-slate */
-  --background: #1B2333;
-  --foreground: #FFFFFF;
+  --background: #0B0E14;
+  --foreground: #F4F5F7;
+  --card: #151A23;
+  --card-foreground: #F4F5F7;
+  --raised: #1C2230;
+  --popover: #151A23;
+  --popover-foreground: #F4F5F7;
 
-  /* Card — slightly lighter than page bg */
-  --card: #22304A;
-  --card-foreground: #FFFFFF;
-
-  /* Popover */
-  --popover: #22304A;
-  --popover-foreground: #FFFFFF;
-
-  /* Primary — brighter purple so it pops on dark */
-  --primary: #8B7CF6;
+  --primary: #35297F;
   --primary-foreground: #FFFFFF;
+  --link: #A898FF;
+  --accent-soft: #221C45;
 
-  /* Secondary */
-  --secondary: #35297F;
-  --secondary-foreground: #FFFFFF;
+  --secondary: #1C2230;
+  --secondary-foreground: #F4F5F7;
+  --muted: #1C2230;
+  --muted-foreground: #8B93A7;
+  --soft-foreground: #C9CEDA;
+  --accent: #221C45;
+  --accent-foreground: #C4B9FF;
 
-  /* Muted */
-  --muted: #2E3F5C;
-  --muted-foreground: #FFFFFF;
+  --destructive: #FF7A7A;
+  --destructive-foreground: #0B0E14;
+  --border: #232A38;
+  --input: #2A3242;
+  --ring: #A898FF;
 
-  /* Accent */
-  --accent: #FF6B9D;
-  --accent-foreground: #FFFFFF;
+  --success: #34D399;
+  --success-bg: #0F2A20;
+  --warning: #F7C96B;
+  --warning-bg: #221C12;
+  --error: #FF7A7A;
+  --error-bg: #3A1D24;
 
-  /* Destructive */
-  --destructive: #FF5555;
-  --destructive-foreground: #FFFFFF;
+  --tone-violet: #A898FF; --tone-violet-bg: #221C45;
+  --tone-amber: #F5B544;  --tone-amber-bg: #2A2110;
+  --tone-rose: #FF678B;   --tone-rose-bg: #2B1522;
+  --tone-blue: #6EA8FF;   --tone-blue-bg: #13213A;
+  --tone-green: #34D399;  --tone-green-bg: #0F2A20;
 
-  /* Border & Input */
-  --border: #2C3F5A;
-  --input: #2A3A55;
-  --ring: #8B7CF6;
+  --chart-1: #A898FF;
+  --chart-2: #6EA8FF;
+  --chart-3: #FF678B;
+  --chart-4: #34D399;
+  --chart-5: #F5B544;
 
-  /* Status — unchanged, still readable */
-  --success: #00C851;
-  --warning: #FF8800;
-  --error: #FF5555;
-
-  /* Charts */
-  --chart-1: #8B7CF6;
-  --chart-2: #5B4FCF;
-  --chart-3: #FF6B9D;
-  --chart-4: #00C851;
-  --chart-5: #FF8800;
-
-  /* Sidebar — slightly darker than page bg */
-  --sidebar: #161F2E;
-  --sidebar-foreground: #FFFFFF;
-  --sidebar-primary: #8B7CF6;
+  --sidebar: #0F131B;
+  --sidebar-foreground: #F4F5F7;
+  --sidebar-primary: #35297F;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #5B4FCF;
-  --sidebar-accent-foreground: #FFFFFF;
-  --sidebar-border: #243047;
-  --sidebar-ring: #8B7CF6;
+  --sidebar-accent: #221C45;
+  --sidebar-accent-foreground: #C4B9FF;
+  --sidebar-border: #1E2431;
+  --sidebar-ring: #A898FF;
 }
 
 /* Tailwind theme mapping */
@@ -186,6 +184,17 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-raised: var(--raised);
+  --color-link: var(--link);
+  --color-accent-soft: var(--accent-soft);
+  --color-soft-foreground: var(--soft-foreground);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-error: var(--error);
+  --color-error-bg: var(--error-bg);
+  --font-sans: 'Manrope', system-ui, -apple-system, Helvetica, Arial, sans-serif;
 }
 
 /* Base styles */
@@ -218,100 +227,33 @@
    Scoped to .dark so light mode is untouched.
    ============================================ */
 @layer utilities {
-  /* Backgrounds */
-  .dark .bg-white {
-    background-color: var(--card) !important;
-  }
-  .dark .bg-gray-50 {
-    background-color: color-mix(in srgb, var(--background) 60%, var(--card)) !important;
-  }
-  .dark .bg-gray-100 {
-    background-color: var(--muted) !important;
-    background-color: color-mix(in srgb, var(--card) 70%, var(--border)) !important;
-  }
-  .dark .bg-gray-200 {
-    background-color: var(--border) !important;
-  }
+  /* Older pages use raw Tailwind greys. In dark mode map them onto the palette,
+     keeping the hierarchy: headings bright, secondary text muted. */
+  .dark .bg-white { background-color: var(--card) !important; }
+  .dark .bg-gray-50 { background-color: var(--raised) !important; }
+  .dark .bg-gray-100 { background-color: var(--raised) !important; }
+  .dark .bg-gray-200 { background-color: var(--border) !important; }
 
-  /* Text */
-  .dark .text-black {
-    color: var(--foreground) !important;
-  }
-  .dark .text-black\/90 {
-    color: var(--foreground) !important;
-  }
-  .dark .text-slate-900 {
-    color: var(--foreground) !important;
-  }
-  .dark .text-\[\#737373\] {
-    color: #FFFFFF !important;
-  }
-  .dark .text-\[\#9B9B9B\] {
-    color: #FFFFFF !important;
-  }
-  /* Dark brand purple is invisible on navy — swap to the bright dark-mode primary */
-  .dark .text-\[\#35297F\] {
-    color: var(--primary) !important;
-  }
-  .dark .text-gray-900 {
-    color: var(--foreground) !important;
-  }
-  .dark .text-gray-800 {
-    color: #FFFFFF !important;
-  }
-  .dark .text-gray-700 {
-    color: #FFFFFF !important;
-  }
-  .dark .text-gray-600 {
-    color: #FFFFFF !important;
-  }
-  .dark .text-gray-500 {
-    color: #FFFFFF !important;
-  }
-  .dark .text-gray-400 {
-    color: #FFFFFF !important;
-  }
-  .dark .text-gray-300 {
-    color: #FFFFFF !important;
-  }
+  .dark .text-black, .dark .text-black\/90, .dark .text-slate-900, .dark .text-gray-900 { color: var(--foreground) !important; }
+  .dark .text-gray-800, .dark .text-gray-700 { color: var(--soft-foreground) !important; }
+  .dark .text-gray-600, .dark .text-gray-500, .dark .text-gray-400, .dark .text-gray-300,
+  .dark .text-\[\#737373\], .dark .text-\[\#9B9B9B\] { color: var(--muted-foreground) !important; }
+  .dark .text-\[\#35297F\] { color: var(--link) !important; }
+  .dark .text-primary { color: var(--link) !important; }
 
-  /* Borders */
-  .dark .border-gray-100 {
-    border-color: color-mix(in srgb, var(--border) 60%, transparent) !important;
-  }
-  .dark .border-gray-200 {
-    border-color: var(--border) !important;
-  }
-  .dark .border-gray-300 {
-    border-color: color-mix(in srgb, var(--border) 130%, var(--card)) !important;
-  }
+  .dark .border-gray-100, .dark .border-gray-200 { border-color: var(--border) !important; }
+  .dark .border-gray-300 { border-color: var(--input) !important; }
 
-  /* Hover states */
-  .dark .hover\:bg-gray-100:hover {
-    background-color: color-mix(in srgb, var(--card) 70%, var(--border)) !important;
-  }
-  .dark .hover\:bg-gray-50:hover {
-    background-color: color-mix(in srgb, var(--background) 60%, var(--card)) !important;
-  }
+  .dark .hover\:bg-gray-100:hover, .dark .hover\:bg-gray-50:hover { background-color: var(--raised) !important; }
 
-  /* Inputs & selects */
   .dark input:not([class*="bg-"]),
   .dark select:not([class*="bg-"]),
-  .dark textarea:not([class*="bg-"]) {
-    background-color: var(--input);
-    color: var(--foreground);
-    border-color: var(--border);
-  }
+  .dark textarea:not([class*="bg-"]) { background-color: var(--card); color: var(--foreground); border-color: var(--input); }
+  .dark input::placeholder, .dark textarea::placeholder { color: #7C859B !important; }
 
-  /* Placeholders — beat placeholder:text-gray-* utility classes */
-  .dark input::placeholder,
-  .dark textarea::placeholder {
-    color: #B9C6DA !important;
-  }
+  .dark tr.hover\:bg-gray-50:hover { background-color: var(--raised) !important; }
 
-  /* Table rows */
-  .dark .hover\:bg-gray-50:hover tr,
-  .dark tr.hover\:bg-gray-50:hover {
-    background-color: color-mix(in srgb, var(--card) 80%, var(--border)) !important;
-  }
+  /* Links and selected things use the accent in both modes. */
+  .text-primary { color: var(--link); }
+  .tabular { font-variant-numeric: tabular-nums; }
 }
