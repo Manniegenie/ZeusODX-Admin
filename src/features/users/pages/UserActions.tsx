@@ -17,7 +17,8 @@ import {
   ShieldAlert,
   Mail,
   UserCog,
-  Lock
+  Lock,
+  Snowflake
 } from 'lucide-react';
 import type { User } from '../types/user';
 import { usePermissions } from '@/core/hooks/usePermissions';
@@ -180,6 +181,13 @@ export function UserActions() {
               path: '/user-management/lock-funds',
               color: 'text-orange-600',
               bgColor: 'bg-orange-50'
+            }, {
+              icon: Snowflake,
+              label: 'Silent Freeze',
+              description: 'Hold back a naira amount, now and from deposits, without telling the user',
+              path: '/user-management/silent-freeze',
+              color: 'text-sky-700',
+              bgColor: 'bg-sky-50'
             }]
           : [])
       ]

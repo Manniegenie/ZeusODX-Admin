@@ -94,3 +94,53 @@ export async function releaseLock(lockId: string, reason: string, twoFAToken: st
   const res = await axios.post(`${BASE_URL}/lockfunds/release/${lockId}`, { reason }, { headers: headers(twoFAToken) });
   return res.data.data as LockSummary;
 }
+
+// ── Silent freezes (server: services/fundFreezeService.js) ──────────────────
+// Holds back up to a naira amount of the user's money, from their balances now
+// and then from each deposit, until it's reached. The user is never told.
+
+export interface FreezePiece {
+  currency: string;
+  amount: number;
+  ngnValue: number;
+  ngnPerUnit: number;
+  source: 'BALANCE' | 'DEPOSIT';
+  reference: string | null;
+  at: string;
+}
+
+export interface FundFreeze {
+  _id: string;
+  targetNgn: number;
+  frozenNgn: number;
+  status: 'ACTIVE' | 'FILLED' | 'LIFTED';
+  reason: string | null;
+  pieces: FreezePiece[];
+  setBy?: { email?: string | null; name?: string | null };
+  createdAt: string;
+  liftedAt: string | null;
+  liftReason: string | null;
+  liftedBy?: { email?: string | null; name?: string | null };
+}
+
+export interface FreezeSummary {
+  user: { _id: string; email: string; username?: string; name?: string | null };
+  frozen: { currency: string; amount: number }[];
+  open: FundFreeze | null;
+  history: FundFreeze[];
+}
+
+export async function getFreeze(params: { userId?: string; email?: string }): Promise<FreezeSummary> {
+  const res = await axios.get(`${BASE_URL}/lockfunds/freeze`, { params, headers: headers() });
+  return res.data.data as FreezeSummary;
+}
+
+export async function setFreeze(body: { userId: string; targetNgn: number; reason?: string }, twoFAToken: string): Promise<FreezeSummary> {
+  const res = await axios.post(`${BASE_URL}/lockfunds/freeze`, body, { headers: headers(twoFAToken) });
+  return res.data.data as FreezeSummary;
+}
+
+export async function liftFreeze(freezeId: string, reason: string, twoFAToken: string): Promise<FreezeSummary> {
+  const res = await axios.post(`${BASE_URL}/lockfunds/freeze/${freezeId}/lift`, { reason }, { headers: headers(twoFAToken) });
+  return res.data.data as FreezeSummary;
+}
