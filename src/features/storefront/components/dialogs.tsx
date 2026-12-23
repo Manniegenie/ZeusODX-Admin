@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { StorefrontService, errorMessage } from '../services/storefrontService';
-import type { Desk, DeskUpdate, ResolveOutcome, SaleDetail } from '../types/storefront';
+import type { Desk, DeskDetail, DeskUpdate, ResolveOutcome, SaleDetail } from '../types/storefront';
 import { SaleStatusBadge } from './shared';
 import { naira, phone, when, useIsSuperAdmin } from '../lib/format';
 
@@ -384,6 +384,81 @@ export function MessageOwnerDialog({ slug, open, onOpenChange }: { slug: string;
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>Cancel</Button>
           <Button onClick={submit} disabled={busy}>{busy ? 'Sending…' : 'Send'}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Set, change or remove a desk's special NGNZ rate (super admin; a reason each time). */
+export function SpecialRateDialog({ desk, open, onOpenChange, onDone }: {
+  desk: DeskDetail; open: boolean; onOpenChange: (o: boolean) => void; onDone: () => void;
+}) {
+  const [rate, setRate] = useState('');
+  const [until, setUntil] = useState('');
+  const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { if (open) { setRate(desk.specialRate?.ngnPerUsd ? String(desk.specialRate.ngnPerUsd) : ''); setUntil(''); setReason(''); } }, [open, desk.specialRate]);
+  const general = desk.generalNgnPerUsd;
+  const max = general ? general + desk.specialMaxAboveNgn : null;
+  const n = Number(rate);
+  const tooHigh = max !== null && n > max;
+
+  const save = async () => {
+    if (!(n > 0)) return toast.error('Enter the rate in naira per $1.');
+    if (reason.trim().length < 3) return toast.error('Give a reason.');
+    setBusy(true);
+    try {
+      await StorefrontService.setSpecialRate(desk.slug, { ngnPerUsd: n, reason: reason.trim(), ...(until ? { expiresAt: new Date(`${until}T23:59:59+01:00`).toISOString() } : {}) });
+      toast.success('Special rate set');
+      onOpenChange(false);
+      onDone();
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const remove = async () => {
+    if (reason.trim().length < 3) return toast.error('Give a reason for removing it.');
+    setBusy(true);
+    try {
+      await StorefrontService.removeSpecialRate(desk.slug, reason.trim());
+      toast.success('Special rate removed');
+      onOpenChange(false);
+      onDone();
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Special NGNZ rate for @{desk.slug}</DialogTitle>
+          <DialogDescription>
+            Used instead of our rate for this desk's Storefront sales only. The desk's markdown still comes off it. Recorded in the desk's history.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <Label>Rate (naira per $1)</Label>
+            <Input type="number" inputMode="decimal" min={0} step="0.01" value={rate} onChange={(e) => setRate(e.target.value)} placeholder={general ? String(general) : ''} />
+            <p className={`text-xs ${tooHigh ? 'text-red-600' : 'text-muted-foreground'}`}>
+              {general ? `Our rate now: ₦${general.toLocaleString()}. Highest allowed: ₦${max!.toLocaleString()}.` : "Our rate isn't available right now."}
+              {n > 0 && desk.markdownNgnPerUsd ? ` Customers get ₦${(n - desk.markdownNgnPerUsd).toLocaleString()} after the ₦${desk.markdownNgnPerUsd} markdown.` : ''}
+            </p>
+          </div>
+          <div className="space-y-1.5"><Label>Ends (optional)</Label><Input type="date" value={until} onChange={(e) => setUntil(e.target.value)} /></div>
+          <div className="space-y-1.5"><Label>Reason</Label><Textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={2} maxLength={500} placeholder="e.g. Volume deal agreed on 23 Dec" /></div>
+        </div>
+        <DialogFooter>
+          {desk.specialRate ? <Button variant="outline" className="mr-auto text-red-600" onClick={remove} disabled={busy}>Remove special rate</Button> : null}
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>Cancel</Button>
+          <Button onClick={save} disabled={busy || tooHigh}>{busy ? 'Saving…' : 'Save'}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

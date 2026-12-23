@@ -123,6 +123,14 @@ export const StorefrontService = {
     return data.data;
   },
 
+  async setSpecialRate(slug: string, body: { ngnPerUsd: number; reason: string; expiresAt?: string }): Promise<void> {
+    await axios.put(`${API}/desks/${encodeURIComponent(slug)}/special-rate`, body);
+  },
+
+  async removeSpecialRate(slug: string, reason: string): Promise<void> {
+    await axios.delete(`${API}/desks/${encodeURIComponent(slug)}/special-rate`, { data: { reason } });
+  },
+
   async messageOwner(slug: string, title: string, body: string): Promise<void> {
     await axios.post(`${API}/desks/${encodeURIComponent(slug)}/message`, { title, body });
   },

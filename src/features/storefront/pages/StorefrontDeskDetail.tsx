@@ -14,7 +14,7 @@ import { ALERT_LABEL, FLAG_LABEL, RISK_FLAGS, type AuditEntry, type DeskCustomer
 import { ChecksList, DeskStatusBadge, Pager, RateModeLabel, RiskFlagBadge, SaleStatusBadge, SelfRateBadge } from '../components/shared';
 import { naira, nairaShort, phone, when, useIsSuperAdmin } from '../lib/format';
 import { describeAudit } from '../lib/audit';
-import { AckAlertDialog, ApproveDialog, EditDeskDialog, MessageOwnerDialog, RejectDialog, SaleDialog } from '../components/dialogs';
+import { AckAlertDialog, ApproveDialog, EditDeskDialog, MessageOwnerDialog, RejectDialog, SaleDialog, SpecialRateDialog } from '../components/dialogs';
 
 function DeskCustomers({ slug }: { slug: string }) {
   const [rows, setRows] = useState<DeskCustomer[]>([]);
@@ -89,7 +89,7 @@ export function StorefrontDeskDetail() {
   const [desk, setDesk] = useState<DeskDetail | null>(null);
   const [loading, setLoading] = useState(false);
   const [rechecking, setRechecking] = useState(false);
-  const [dialog, setDialog] = useState<'edit' | 'approve' | 'reject' | 'message' | null>(null);
+  const [dialog, setDialog] = useState<'edit' | 'approve' | 'reject' | 'message' | 'special' | null>(null);
   const [saleRef, setSaleRef] = useState<string | null>(null);
   const [ackId, setAckId] = useState<string | null>(null);
   const [note, setNote] = useState('');
@@ -211,6 +211,14 @@ export function StorefrontDeskDetail() {
           <div className="grid grid-cols-2 gap-4">
             {info('Rate mode', <RateModeLabel mode={desk.rateMode} />)}
             {info('Markdown', desk.rateMode === 'ZEUS' ? `₦${desk.markdownNgnPerUsd} per $1` : '—')}
+            {desk.rateMode === 'ZEUS' ? info('NGNZ rate', (
+              <span className="flex items-center gap-2">
+                {desk.specialRate?.active
+                  ? <>Special: ₦{desk.specialRate.ngnPerUsd.toLocaleString()} per $1{desk.specialRate.expiresAt ? `, until ${new Date(desk.specialRate.expiresAt).toLocaleDateString('en-GB')}` : ''}</>
+                  : <>Ours{desk.generalNgnPerUsd ? `: ₦${desk.generalNgnPerUsd.toLocaleString()} per $1` : ''}{desk.specialRate ? ' (special rate ended)' : ''}</>}
+                {isSuper ? <button type="button" onClick={() => setDialog('special')} className="text-xs font-normal text-primary hover:underline">{desk.specialRate ? 'Change' : 'Set special rate'}</button> : null}
+              </span>
+            )) : null}
             {info('Per-trade limit', desk.perTradeMaxNgn ? naira(desk.perTradeMaxNgn) : 'None')}
             {info('Daily limit', desk.dailyMaxNgn ? naira(desk.dailyMaxNgn) : 'None')}
             {info('Customers', desk.stats.customers ?? 0)}
@@ -371,6 +379,7 @@ export function StorefrontDeskDetail() {
         </TabsContent>
       </Tabs>
 
+      <SpecialRateDialog desk={desk} open={dialog === 'special'} onOpenChange={(o) => setDialog(o ? 'special' : null)} onDone={load} />
       <MessageOwnerDialog slug={desk.slug} open={dialog === 'message'} onOpenChange={(o) => setDialog(o ? 'message' : null)} />
       <AckAlertDialog alertId={ackId} open={!!ackId} onOpenChange={(o) => !o && setAckId(null)} onDone={load} />
       <EditDeskDialog desk={desk} open={dialog === 'edit'} onOpenChange={(o) => setDialog(o ? 'edit' : null)} onDone={load} />

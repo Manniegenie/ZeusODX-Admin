@@ -79,11 +79,17 @@ export interface DeskDetail extends Desk {
   selfRateApplication: SelfRateApplication | null;
   selfRateDecision: Decision | null;
   agreement?: { version: string | null; acceptedAt: string | null };
+  /** A fixed NGNZ rate (naira per $1) used instead of ours for this desk's sales; `active` is false once it has ended. */
+  specialRate: SpecialRate | null;
+  generalNgnPerUsd: number | null;
+  specialMaxAboveNgn: number;
   allTime: { trades: number; volumeNgn: number; feesNgn: number; earningsNgn: number };
   notes: AdminNote[];
   openAlerts: Alert[];
   recentSales: Sale[];
 }
+
+export interface SpecialRate { ngnPerUsd: number; reason: string; setBy: string; setAt: string; expiresAt: string | null; active: boolean }
 
 export const RISK_FLAGS = ['WATCH', 'HIGH_RISK', 'VIP', 'KYC_REVIEW', 'FRAUD_SUSPECTED'] as const;
 export type RiskFlag = (typeof RISK_FLAGS)[number];
@@ -115,8 +121,8 @@ export interface AuditEntry {
   createdAt: string;
 }
 
-export type AlertType = 'LARGE_TRADE' | 'VELOCITY' | 'LATE_PAYOUT' | 'DEPOSIT_FAILED' | 'PAYOUT_FAILED' | 'SPLIT_PAYOUT' | 'COMPLAINTS' | 'STELLA_LOOP';
-export const ALERT_LABEL: Record<AlertType, string> = { LARGE_TRADE: 'Large trade', VELOCITY: 'Many trades quickly', LATE_PAYOUT: 'Possible double payout', DEPOSIT_FAILED: 'Deposit failed after we sold it', PAYOUT_FAILED: 'Bank sent the payout back', SPLIT_PAYOUT: 'Split to 3 or more names', COMPLAINTS: 'Many tickets or complaints', STELLA_LOOP: 'Stella stuck repeating herself' };
+export type AlertType = 'LARGE_TRADE' | 'VELOCITY' | 'LATE_PAYOUT' | 'DEPOSIT_FAILED' | 'PAYOUT_FAILED' | 'SPLIT_PAYOUT' | 'COMPLAINTS' | 'STELLA_LOOP' | 'SPECIAL_RATE_STALE';
+export const ALERT_LABEL: Record<AlertType, string> = { LARGE_TRADE: 'Large trade', VELOCITY: 'Many trades quickly', LATE_PAYOUT: 'Possible double payout', DEPOSIT_FAILED: 'Deposit failed after we sold it', PAYOUT_FAILED: 'Bank sent the payout back', SPLIT_PAYOUT: 'Split to 3 or more names', COMPLAINTS: 'Many tickets or complaints', STELLA_LOOP: 'Stella stuck repeating herself', SPECIAL_RATE_STALE: 'Special rate too far above ours' };
 export interface Alert {
   _id: string;
   id?: string;
