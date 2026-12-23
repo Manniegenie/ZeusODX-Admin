@@ -74,6 +74,11 @@ export const StorefrontService = {
     return data.data;
   },
 
+  async approvePay(reference: string, reason: string): Promise<Sale> {
+    const { data } = await axios.post(`${API}/sales/${encodeURIComponent(reference)}/approve-pay`, { reason });
+    return data.data;
+  },
+
   async resolve(reference: string, outcome: ResolveOutcome, note: string, checkedProvider?: boolean): Promise<Sale> {
     const { data } = await axios.post(`${API}/sales/${encodeURIComponent(reference)}/resolve`, { outcome, note, checkedProvider });
     return data.data;

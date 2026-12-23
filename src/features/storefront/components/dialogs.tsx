@@ -275,10 +275,28 @@ export function SaleDialog({ reference, open, onOpenChange, onChanged }: {
     }
   };
 
+  const approvePay = async () => {
+    if (!sale) return;
+    if (note.trim().length < 3) return toast.error('Add a reason for paying over the limit.');
+    setBusy(true);
+    try {
+      const done = await StorefrontService.approvePay(sale.reference, note.trim());
+      toast.success(done.status === 'PAID' ? `${sale.reference} paid` : `${sale.reference} approved: ${done.status.replace(/_/g, ' ').toLowerCase()}`);
+      onOpenChange(false);
+      onChanged();
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const row = (label: string, value: React.ReactNode) => (
     <div className="grid grid-cols-3 gap-2 py-1 text-sm"><span className="text-muted-foreground">{label}</span><span className="col-span-2 break-words">{value ?? '—'}</span></div>
   );
   const resolvable = sale && ['NEEDS_REVIEW', 'AWAITING_FUNDS'].includes(sale.status);
+  const limitHold = !!sale && sale.status === 'NEEDS_REVIEW' && /^Over the (desk's (per-trade|daily) limit|Self rate monthly payout limit)/.test(sale.reviewReason || '')
+    && !sale.payoutUncertain && !sale.payout?.providerId && !sale.payouts?.length && sale.sale?.ok == null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -339,7 +357,11 @@ export function SaleDialog({ reference, open, onOpenChange, onChanged }: {
                     <span>I checked Obiex for <code>{sale.payoutKey}</code> and know whether the customer was paid.</span>
                   </label>
                 ) : null}
-                <div className="flex justify-end"><Button onClick={resolve} disabled={busy}>{busy ? 'Saving…' : 'Mark resolved'}</Button></div>
+                <div className="flex justify-end gap-2">
+                  {limitHold ? <Button variant="outline" onClick={approvePay} disabled={busy}>{busy ? 'Paying…' : 'Approve and pay'}</Button> : null}
+                  <Button onClick={resolve} disabled={busy}>{busy ? 'Saving…' : 'Mark resolved'}</Button>
+                </div>
+                {limitHold ? <p className="text-xs text-muted-foreground">Approve and pay sells the coin and pays the customer as normal, over the limit for this sale only. The note is the reason. Asks for a 2FA code.</p> : null}
               </div>
             ) : null}
           </div>
