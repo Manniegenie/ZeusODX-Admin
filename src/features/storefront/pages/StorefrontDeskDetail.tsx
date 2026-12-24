@@ -1,6 +1,6 @@
 import { useCallback, useContext, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Mail, Pencil, RefreshCw, Trash2 } from 'lucide-react';
+import { ArrowLeft, BadgePercent, Mail, Pencil, RefreshCw, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { DashboardTitleContext } from '@/layouts/DashboardTitleContext';
 import { Card } from '@/components/ui/card';
@@ -183,6 +183,7 @@ export function StorefrontDeskDetail() {
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={load} disabled={loading}><RefreshCw className="h-4 w-4" /></Button>
+          {isSuper && desk.rateMode === 'ZEUS' ? <Button variant="outline" onClick={() => setDialog('special')} className="flex items-center gap-2"><BadgePercent className="h-4 w-4" />{desk.specialRate?.active ? 'Change special rate' : 'Set special rate'}</Button> : null}
           {isSuper ? <Button variant="outline" onClick={() => setDialog('message')} className="flex items-center gap-2"><Mail className="h-4 w-4" />Message owner</Button> : null}
           {isSuper ? <Button onClick={() => setDialog('edit')} className="flex items-center gap-2"><Pencil className="h-4 w-4" />Edit desk</Button> : null}
         </div>
