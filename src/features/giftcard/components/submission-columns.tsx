@@ -89,7 +89,7 @@ export const submissionColumns = (
     header: 'Value',
     cell: ({ row }) => (
       <div className="text-sm font-medium">
-        {row.original.currency} {row.original.cardValue.toLocaleString()}
+        {(row.original.cardCount ?? 1) > 1 ? `${row.original.cardCount} × ` : ''}{row.original.currency} {row.original.cardValue.toLocaleString()}
       </div>
     ),
   },

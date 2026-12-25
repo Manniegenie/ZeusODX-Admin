@@ -219,6 +219,9 @@ export interface GiftCardSubmission {
   cardFormat: CardFormat;
   country: string;
   cardValue: number;
+  /** Cards of this same value in the submission (1 for older ones). */
+  cardCount?: number;
+  totalCardValue?: number;
   currency: string;
   eCode?: string;
   cardRange?: string;

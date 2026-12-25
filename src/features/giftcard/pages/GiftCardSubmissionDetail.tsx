@@ -99,7 +99,7 @@ export function GiftCardSubmissionDetail() {
   // Initialize approval values when submission loads
   useEffect(() => {
     if (submission) {
-      setApprovedValue(submission.cardValue);
+      setApprovedValue(submission.totalCardValue ?? submission.cardValue * (submission.cardCount ?? 1));
       setPaymentRate(submission.expectedRate);
     }
   }, [submission]);
@@ -400,7 +400,9 @@ export function GiftCardSubmissionDetail() {
             <div>
               <Label className="text-gray-500">Card Value</Label>
               <div className="font-medium">
-                {submission.currency} {submission.cardValue.toLocaleString()}
+                {(submission.cardCount ?? 1) > 1
+                  ? `${submission.cardCount} × ${submission.currency} ${submission.cardValue.toLocaleString()} = ${submission.currency} ${(submission.totalCardValue ?? submission.cardValue * (submission.cardCount ?? 1)).toLocaleString()}`
+                  : `${submission.currency} ${submission.cardValue.toLocaleString()}`}
               </div>
             </div>
             {submission.eCode && (
@@ -616,7 +618,7 @@ export function GiftCardSubmissionDetail() {
                 placeholder="Enter approved value"
               />
               <p className="text-xs text-gray-500 mt-1">
-                Original value: {submission.currency} {submission.cardValue}
+                Original value: {(submission.cardCount ?? 1) > 1 ? `${submission.cardCount} cards × ` : ''}{submission.currency} {submission.cardValue}
               </p>
             </div>
 
