@@ -413,14 +413,16 @@ export function MessageOwnerDialog({ slug, open, onOpenChange }: { slug: string;
 }
 
 /** Set, change or remove a desk's special NGNZ rate (super admin; a reason each time). */
-export function SpecialRateDialog({ desk, open, onOpenChange, onDone }: {
-  desk: DeskDetail; open: boolean; onOpenChange: (o: boolean) => void; onDone: () => void;
+/** `startRemoving`: open straight on "Remove special rate". */
+export function SpecialRateDialog({ desk, open, onOpenChange, onDone, startRemoving = false }: {
+  desk: DeskDetail; open: boolean; onOpenChange: (o: boolean) => void; onDone: () => void; startRemoving?: boolean;
 }) {
   const [rate, setRate] = useState('');
   const [until, setUntil] = useState('');
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
-  useEffect(() => { if (open) { setRate(desk.specialRate?.ngnPerUsd ? String(desk.specialRate.ngnPerUsd) : ''); setUntil(''); setReason(''); } }, [open, desk.specialRate]);
+  const [removing, setRemoving] = useState(false);
+  useEffect(() => { if (open) { setRate(desk.specialRate?.ngnPerUsd ? String(desk.specialRate.ngnPerUsd) : ''); setUntil(''); setReason(''); setRemoving(startRemoving && !!desk.specialRate); } }, [open, desk.specialRate, startRemoving]);
   const general = desk.generalNgnPerUsd;
   const max = general ? general + desk.specialMaxAboveNgn : null;
   const n = Number(rate);
@@ -456,6 +458,33 @@ export function SpecialRateDialog({ desk, open, onOpenChange, onDone }: {
     }
   };
 
+  if (removing && desk.specialRate) {
+    const sr = desk.specialRate;
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Remove @{desk.slug}'s special rate</DialogTitle>
+            <DialogDescription>
+              Now: ₦{sr.ngnPerUsd.toLocaleString()} per $1{sr.expiresAt ? `, until ${new Date(sr.expiresAt).toLocaleDateString('en-GB')}` : ''}{sr.active ? '' : ' (already ended)'}.
+              {' '}New sales go back to our rate{general ? ` (₦${general.toLocaleString()} per $1 now)` : ''}. Sales already under way keep the rate they were quoted. Recorded in the desk's history.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-1.5">
+            <Label>Why are you removing it?</Label>
+            <Textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={2} maxLength={500} placeholder="e.g. Volume deal ended" autoFocus />
+            <p className="text-xs text-muted-foreground">At least 3 characters.</p>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" className="mr-auto" onClick={() => setRemoving(false)} disabled={busy}>Change it instead</Button>
+            <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>Cancel</Button>
+            <Button className="bg-red-600 text-white hover:bg-red-700" onClick={remove} disabled={busy || reason.trim().length < 3}>{busy ? 'Removing…' : 'Remove special rate'}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
@@ -478,7 +507,7 @@ export function SpecialRateDialog({ desk, open, onOpenChange, onDone }: {
           <div className="space-y-1.5"><Label>Reason</Label><Textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={2} maxLength={500} placeholder="e.g. Volume deal agreed on 23 Dec" /></div>
         </div>
         <DialogFooter>
-          {desk.specialRate ? <Button variant="outline" className="mr-auto text-red-600" onClick={remove} disabled={busy}>Remove special rate</Button> : null}
+          {desk.specialRate ? <Button variant="outline" className="mr-auto text-red-600" onClick={() => { setReason(''); setRemoving(true); }} disabled={busy}>Remove it instead</Button> : null}
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>Cancel</Button>
           <Button onClick={save} disabled={busy || tooHigh}>{busy ? 'Saving…' : 'Save'}</Button>
         </DialogFooter>
@@ -487,7 +516,6 @@ export function SpecialRateDialog({ desk, open, onOpenChange, onDone }: {
   );
 }
 
-/** Acknowledge a compliance alert with what was checked. */
 export function AckAlertDialog({ alertId, open, onOpenChange, onDone }: { alertId: string | null; open: boolean; onOpenChange: (o: boolean) => void; onDone: () => void }) {
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
