@@ -81,15 +81,19 @@ export interface DeskDetail extends Desk {
   agreement?: { version: string | null; acceptedAt: string | null };
   /** A fixed NGNZ rate (naira per $1) used instead of ours for this desk's sales; `active` is false once it has ended. */
   specialRate: SpecialRate | null;
+  /** Our normal NGNZ rate now, our normal margin below Obiex, and Obiex's rate (null when rates aren't live). */
   generalNgnPerUsd: number | null;
-  specialMaxAboveNgn: number;
+  generalMarginNgn: number | null;
+  obiexNgnPerUsd: number | null;
+  specialMaxMarginNgn: number;
   allTime: { trades: number; volumeNgn: number; feesNgn: number; earningsNgn: number };
   notes: AdminNote[];
   openAlerts: Alert[];
   recentSales: Sale[];
 }
 
-export interface SpecialRate { ngnPerUsd: number; reason: string; setBy: string; setAt: string; expiresAt: string | null; active: boolean }
+/** The desk's own margin (₦ per $1 below Obiex's live rate). `ngnPerUsdNow`: the desk's rate at it right now. */
+export interface SpecialRate { marginNgn: number; reason: string; setBy: string; setAt: string; expiresAt: string | null; active: boolean; ngnPerUsdNow: number | null }
 
 export const RISK_FLAGS = ['WATCH', 'HIGH_RISK', 'VIP', 'KYC_REVIEW', 'FRAUD_SUSPECTED'] as const;
 export type RiskFlag = (typeof RISK_FLAGS)[number];

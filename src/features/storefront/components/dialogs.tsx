@@ -422,18 +422,19 @@ export function SpecialRateDialog({ desk, open, onOpenChange, onDone, startRemov
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const [removing, setRemoving] = useState(false);
-  useEffect(() => { if (open) { setRate(desk.specialRate?.ngnPerUsd ? String(desk.specialRate.ngnPerUsd) : ''); setUntil(''); setReason(''); setRemoving(startRemoving && !!desk.specialRate); } }, [open, desk.specialRate, startRemoving]);
+  useEffect(() => { if (open) { setRate(desk.specialRate ? String(desk.specialRate.marginNgn) : desk.generalMarginNgn != null ? String(desk.generalMarginNgn) : ''); setUntil(''); setReason(''); setRemoving(startRemoving && !!desk.specialRate); } }, [open, desk.specialRate, desk.generalMarginNgn, startRemoving]);
   const general = desk.generalNgnPerUsd;
-  const max = general ? general + desk.specialMaxAboveNgn : null;
+  const obiex = desk.obiexNgnPerUsd;
   const n = Number(rate);
-  const tooHigh = max !== null && n > max;
+  const valid = rate.trim() !== '' && Number.isFinite(n) && n >= 0 && n <= desk.specialMaxMarginNgn;
+  const deskRate = obiex != null && valid ? Math.round((obiex - n) * 100) / 100 : null;
 
   const save = async () => {
-    if (!(n > 0)) return toast.error('Enter the rate in naira per $1.');
+    if (!valid) return toast.error(`Enter the desk's margin: ₦0 to ₦${desk.specialMaxMarginNgn} per $1.`);
     if (reason.trim().length < 3) return toast.error('Give a reason.');
     setBusy(true);
     try {
-      await StorefrontService.setSpecialRate(desk.slug, { ngnPerUsd: n, reason: reason.trim(), ...(until ? { expiresAt: new Date(`${until}T23:59:59+01:00`).toISOString() } : {}) });
+      await StorefrontService.setSpecialRate(desk.slug, { marginNgn: n, reason: reason.trim(), ...(until ? { expiresAt: new Date(`${until}T23:59:59+01:00`).toISOString() } : {}) });
       toast.success('Special rate set');
       onOpenChange(false);
       onDone();
@@ -466,7 +467,7 @@ export function SpecialRateDialog({ desk, open, onOpenChange, onDone, startRemov
           <DialogHeader>
             <DialogTitle>Remove @{desk.slug}'s special rate</DialogTitle>
             <DialogDescription>
-              Now: ₦{sr.ngnPerUsd.toLocaleString()} per $1{sr.expiresAt ? `, until ${new Date(sr.expiresAt).toLocaleDateString('en-GB')}` : ''}{sr.active ? '' : ' (already ended)'}.
+              Now: ₦{sr.marginNgn.toLocaleString()} per $1 below Obiex{sr.ngnPerUsdNow != null ? ` (₦${sr.ngnPerUsdNow.toLocaleString()} per $1 right now)` : ''}{sr.expiresAt ? `, until ${new Date(sr.expiresAt).toLocaleDateString('en-GB')}` : ''}{sr.active ? '' : ' (already ended)'}.
               {' '}New sales go back to our rate{general ? ` (₦${general.toLocaleString()} per $1 now)` : ''}. Sales already under way keep the rate they were quoted. Recorded in the desk's history.
             </DialogDescription>
           </DialogHeader>
@@ -489,18 +490,21 @@ export function SpecialRateDialog({ desk, open, onOpenChange, onDone, startRemov
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Special NGNZ rate for @{desk.slug}</DialogTitle>
+          <DialogTitle>Special rate for @{desk.slug}</DialogTitle>
           <DialogDescription>
-            Used instead of our rate for this desk's Storefront sales only. The desk's markdown still comes off it. Recorded in the desk's history.
+            This desk's own margin below Obiex's live rate, in place of our normal margin{desk.generalMarginNgn != null ? ` (₦${desk.generalMarginNgn})` : ''}. It moves with Obiex, so it can never pay more than Obiex does. Storefront sales only; the desk's markdown still comes off it. Recorded in the desk's history.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <Label>Rate (naira per $1)</Label>
-            <Input type="number" inputMode="decimal" min={0} step="0.01" value={rate} onChange={(e) => setRate(e.target.value)} placeholder={general ? String(general) : ''} />
-            <p className={`text-xs ${tooHigh ? 'text-red-600' : 'text-muted-foreground'}`}>
-              {general ? `Our rate now: ₦${general.toLocaleString()}. Highest allowed: ₦${max!.toLocaleString()}.` : "Our rate isn't available right now."}
-              {n > 0 && desk.markdownNgnPerUsd ? ` Customers get ₦${(n - desk.markdownNgnPerUsd).toLocaleString()} after the ₦${desk.markdownNgnPerUsd} markdown.` : ''}
+            <Label>Desk's margin (₦ per $1 below Obiex)</Label>
+            <Input type="number" inputMode="decimal" min={0} max={desk.specialMaxMarginNgn} step="0.01" value={rate} onChange={(e) => setRate(e.target.value)} placeholder={desk.generalMarginNgn != null ? String(desk.generalMarginNgn) : '0'} />
+            <p className={`text-xs ${rate.trim() !== '' && !valid ? 'text-red-600' : 'text-muted-foreground'}`}>
+              {obiex != null
+                ? `Obiex pays ₦${obiex.toLocaleString()} now; our normal rate is ₦${general?.toLocaleString() ?? '—'} (₦${desk.generalMarginNgn ?? '—'} margin).`
+                : "Obiex's live rate isn't available right now, so a special rate can't be set."}
+              {deskRate != null ? ` At this margin the desk gets ₦${deskRate.toLocaleString()} now${desk.markdownNgnPerUsd ? `, customers ₦${(deskRate - desk.markdownNgnPerUsd).toLocaleString()} after the ₦${desk.markdownNgnPerUsd} markdown` : ''}.` : ''}
+              {` ₦0 to ₦${desk.specialMaxMarginNgn}.`}
             </p>
           </div>
           <div className="space-y-1.5"><Label>Ends (optional)</Label><Input type="date" value={until} onChange={(e) => setUntil(e.target.value)} /></div>
@@ -509,7 +513,7 @@ export function SpecialRateDialog({ desk, open, onOpenChange, onDone, startRemov
         <DialogFooter>
           {desk.specialRate ? <Button variant="outline" className="mr-auto text-red-600" onClick={() => { setReason(''); setRemoving(true); }} disabled={busy}>Remove it instead</Button> : null}
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>Cancel</Button>
-          <Button onClick={save} disabled={busy || tooHigh}>{busy ? 'Saving…' : 'Save'}</Button>
+          <Button onClick={save} disabled={busy || !valid || obiex == null}>{busy ? 'Saving…' : 'Save'}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -9,8 +9,8 @@ export function describeAudit(e: AuditEntry): string {
     case 'desk.note': return `Note: ${String(d.text ?? '')}`;
     case 'desk.noteDelete': return `Deleted note: ${String(d.text ?? '')}`;
     case 'desk.flags': return `Flags: ${((d.to as string[]) || []).join(', ') || 'none'}`;
-    case 'desk.specialRate': return `Special rate ₦${String(d.ngnPerUsd)}/$1${d.from ? ` (was ₦${String(d.from)})` : ''}${d.expiresAt ? `, until ${new Date(String(d.expiresAt)).toLocaleDateString('en-GB')}` : ''}`;
-    case 'desk.specialRateRemoved': return `Removed special rate (was ₦${String(d.from)}/$1)`;
+    case 'desk.specialRate': return d.marginNgn !== undefined ? `Special margin ₦${String(d.marginNgn)} per $1 below Obiex${d.from !== null && d.from !== undefined ? ` (was ₦${String(d.from)})` : ''}${d.expiresAt ? `, until ${new Date(String(d.expiresAt)).toLocaleDateString('en-GB')}` : ''}` : `Special rate ₦${String(d.ngnPerUsd)}/$1${d.from ? ` (was ₦${String(d.from)})` : ''}`;
+    case 'desk.specialRateRemoved': return `Removed special rate (was ₦${String(d.from)}${Number(d.from) < 500 ? ' margin' : '/$1'})`;
     case 'desk.message': return `Messaged owner: ${String(d.title ?? '')}`;
     case 'selfRate.approve': return 'Approved Self rate';
     case 'selfRate.reject': return 'Rejected Self rate';

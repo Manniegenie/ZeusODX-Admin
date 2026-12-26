@@ -128,7 +128,7 @@ export const StorefrontService = {
     return data.data;
   },
 
-  async setSpecialRate(slug: string, body: { ngnPerUsd: number; reason: string; expiresAt?: string }): Promise<void> {
+  async setSpecialRate(slug: string, body: { marginNgn: number; reason: string; expiresAt?: string }): Promise<void> {
     await axios.put(`${API}/desks/${encodeURIComponent(slug)}/special-rate`, body);
   },
 

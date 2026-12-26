@@ -216,7 +216,7 @@ export function StorefrontDeskDetail() {
             {desk.rateMode === 'ZEUS' ? info('NGNZ rate', (
               <span className="flex items-center gap-2">
                 {desk.specialRate?.active
-                  ? <>Special: ₦{desk.specialRate.ngnPerUsd.toLocaleString()} per $1{desk.specialRate.expiresAt ? `, until ${new Date(desk.specialRate.expiresAt).toLocaleDateString('en-GB')}` : ''}</>
+                  ? <>Special: ₦{desk.specialRate.marginNgn.toLocaleString()} below Obiex{desk.specialRate.ngnPerUsdNow != null ? ` (₦${desk.specialRate.ngnPerUsdNow.toLocaleString()} per $1 now)` : ''}{desk.specialRate.expiresAt ? `, until ${new Date(desk.specialRate.expiresAt).toLocaleDateString('en-GB')}` : ''}</>
                   : <>Ours{desk.generalNgnPerUsd ? `: ₦${desk.generalNgnPerUsd.toLocaleString()} per $1` : ''}{desk.specialRate ? ' (special rate ended)' : ''}</>}
                 {isSuper ? <button type="button" onClick={() => setDialog('special')} className="text-xs font-normal text-primary hover:underline">{desk.specialRate ? 'Change' : 'Set special rate'}</button> : null}
                 {isSuper && desk.specialRate ? <button type="button" onClick={() => setDialog('specialRemove')} className="text-xs font-normal text-red-600 hover:underline">Remove</button> : null}
