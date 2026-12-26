@@ -19,7 +19,7 @@ export const cryptoFeeService = {
     return response.data;
   },
 
-  updateCryptoFee: async (payload: { currency: string; network: string; networkName: string; networkFee: number }) => {
+  updateCryptoFee: async (payload: { currency: string; network: string; networkName: string; networkFee: number; marginUsd?: number | null }) => {
     const token = localStorage.getItem('token');
     const response = await axios.put<CryptoFeeUpdateResponse>(`${BASE_URL}/set-fee/crypto-fee`, payload, {
       headers: {
@@ -44,6 +44,17 @@ export const cryptoFeeService = {
   createCryptoFee: async (payload: { currency: string; network: string; networkName: string; networkFee: number }) => {
     const token = localStorage.getItem('token');
     const response = await axios.post<CryptoFeeUpdateResponse>(`${BASE_URL}/set-fee/crypto-fee`, payload, {
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: token ? `Bearer ${token}` : undefined,
+      },
+    });
+    return response.data;
+  },
+
+  setMarginForAll: async (marginUsd: number) => {
+    const token = localStorage.getItem('token');
+    const response = await axios.put<{ message: string; updated: number }>(`${BASE_URL}/set-fee/crypto-fee/margin-all`, { marginUsd }, {
       headers: {
         'Content-Type': 'application/json',
         Authorization: token ? `Bearer ${token}` : undefined,

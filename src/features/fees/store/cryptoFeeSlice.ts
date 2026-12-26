@@ -7,6 +7,7 @@ interface CryptoFeeState {
   loading: boolean;
   error: string | null;
   selectedFee: CryptoFee | null;
+  defaultMarginUsd: number | null;
 }
 
 const initialState: CryptoFeeState = {
@@ -14,6 +15,7 @@ const initialState: CryptoFeeState = {
   loading: false,
   error: null,
   selectedFee: null,
+  defaultMarginUsd: null,
 };
 
 export const fetchCryptoFees = createAsyncThunk(
@@ -34,7 +36,7 @@ export const fetchCryptoFee = createAsyncThunk(
 
 export const updateCryptoFee = createAsyncThunk(
   'cryptoFee/updateCryptoFee',
-  async (payload: { currency: string; network: string; networkName: string; networkFee: number }) => {
+  async (payload: { currency: string; network: string; networkName: string; networkFee: number; marginUsd?: number | null }) => {
     const response = await cryptoFeeService.updateCryptoFee(payload);
     return response;
   }
@@ -77,6 +79,7 @@ const cryptoFeeSlice = createSlice({
       .addCase(fetchCryptoFees.fulfilled, (state, action) => {
         state.loading = false;
         state.fees = action.payload?.data ?? [];
+        state.defaultMarginUsd = action.payload?.defaultMarginUsd ?? null;
       })
       .addCase(fetchCryptoFees.rejected, (state, action) => {
         state.loading = false;

@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { DashboardTitleContext } from '@/layouts/DashboardTitleContext';
+import { cryptoFeeService } from '../services/cryptoFeeService';
 import { fetchCryptoFees, updateCryptoFee, updateCryptoNetworkName, deleteCryptoFee } from '../store/cryptoFeeSlice';
 import type { AppDispatch, RootState } from '@/core/store/store';
 import type { CryptoFee } from '../type/fee';
@@ -19,7 +20,7 @@ import { DEPOSIT_NETWORK_OPTIONS } from '../constants/networks';
 export function CryptoFeesManagement() {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
-  const { fees, loading, error } = useSelector((state: RootState) => state.cryptoFee);
+  const { fees, loading, error, defaultMarginUsd } = useSelector((state: RootState) => state.cryptoFee);
   const titleCtx = useContext(DashboardTitleContext);
 
   const [searchTerm, setSearchTerm] = useState('');
@@ -32,7 +33,8 @@ export function CryptoFeesManagement() {
     currency: '',
     network: '',
     networkName: '',
-    networkFee: ''
+    networkFee: '',
+    marginUsd: ''
   });
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -73,7 +75,8 @@ export function CryptoFeesManagement() {
       currency: fee.currency,
       network: fee.network,
       networkName: fee.networkName,
-      networkFee: fee.networkFee.toString()
+      networkFee: fee.networkFee.toString(),
+      marginUsd: fee.marginUsd === null || fee.marginUsd === undefined ? '' : String(fee.marginUsd)
     });
     setIsDialogOpen(true);
   };
@@ -108,6 +111,12 @@ export function CryptoFeesManagement() {
       return;
     }
 
+    const margin = formData.marginUsd.trim() === '' ? null : Number(formData.marginUsd);
+    if (margin !== null && !(Number.isFinite(margin) && margin >= 0 && margin <= 50)) {
+      toast.error('Margin must be between $0 and $50, or empty for the default');
+      return;
+    }
+
     try {
       setSaving(true);
 
@@ -120,7 +129,8 @@ export function CryptoFeesManagement() {
         currency: formData.currency,
         network: formData.network,
         networkName: formData.networkName,
-        networkFee: parseFloat(formData.networkFee)
+        networkFee: parseFloat(formData.networkFee),
+        marginUsd: margin
       })).unwrap();
       toast.success('Crypto fee updated successfully');
 
@@ -131,6 +141,25 @@ export function CryptoFeesManagement() {
       toast.error('Failed to save crypto fee');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleMarginForAll = async () => {
+    const input = prompt('Margin in dollars on top of Obiex\'s fee, for every network:', defaultMarginUsd !== null ? String(defaultMarginUsd) : '0.2');
+    if (input === null) return;
+    const m = Number(input);
+    if (!(input.trim() !== '' && Number.isFinite(m) && m >= 0 && m <= 50)) {
+      toast.error('Margin must be between $0 and $50');
+      return;
+    }
+    if (!confirm(`Set the margin to $${m} on every network? This replaces each network's own margin.`)) return;
+    try {
+      const r = await cryptoFeeService.setMarginForAll(m);
+      toast.success(r.message);
+      dispatch(fetchCryptoFees());
+    } catch (err) {
+      console.error('Set margin failed', err);
+      toast.error('Failed to set the margin');
     }
   };
 
@@ -156,10 +185,15 @@ export function CryptoFeesManagement() {
           <h1 className="text-2xl font-bold text-gray-900">Crypto Fees Management</h1>
           <p className="text-gray-600">Manage cryptocurrency network fees and settings</p>
         </div>
-        <Button onClick={handleAddNew} className="flex items-center gap-2">
-          <Plus className="h-4 w-4" />
-          Add New Crypto Fee
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button onClick={handleMarginForAll}>
+            Set margin for all
+          </Button>
+          <Button onClick={handleAddNew} className="flex items-center gap-2">
+            <Plus className="h-4 w-4" />
+            Add New Crypto Fee
+          </Button>
+        </div>
       </div>
 
       <Card>
@@ -275,9 +309,21 @@ export function CryptoFeesManagement() {
                       </div>
                       <div>
                         <div className="font-medium">{fee.networkName || 'Unnamed Network'}</div>
-                        <div className="text-sm text-gray-500">
-                          Fee ({fee.currency}): {fee.networkFee}
-                        </div>
+                        {fee.offeredByObiex === false ? (
+                          <div className="text-sm text-gray-500">Not offered by Obiex · fallback fee {fee.networkFee} {fee.currency}</div>
+                        ) : (
+                          <>
+                            <div className="text-sm text-gray-900">
+                              Customer pays: {fee.liveFee ?? fee.networkFee} {fee.currency}
+                              {fee.liveFeeUsd !== undefined && fee.liveFeeUsd > 0 ? ` (about $${fee.liveFeeUsd.toFixed(2)})` : ''}
+                            </div>
+                            <div className="text-sm text-gray-500">
+                              Obiex fee {fee.obiexFee ?? '-'} {fee.currency} · margin ${fee.effectiveMarginUsd ?? '-'}
+                              {fee.marginUsd === null || fee.marginUsd === undefined ? ' (default)' : ''}
+                              {' '}· fallback fee {fee.networkFee}
+                            </div>
+                          </>
+                        )}
                       </div>
                     </div>
 
@@ -372,7 +418,21 @@ export function CryptoFeesManagement() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="networkFee">Network Fee ({formData.currency || 'Token'})</Label>
+              <Label htmlFor="marginUsd">Margin ($ on top of Obiex's fee)</Label>
+              <Input
+                id="marginUsd"
+                type="number"
+                step="0.01"
+                min="0"
+                value={formData.marginUsd}
+                onChange={(e) => setFormData(prev => ({ ...prev, marginUsd: e.target.value }))}
+                placeholder={`Empty = default ($${defaultMarginUsd ?? 0.2})`}
+              />
+              <p className="text-xs text-gray-500">Customers pay Obiex's live fee plus this, converted to {formData.currency || 'the coin'} at the live price.</p>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="networkFee">Fallback fee ({formData.currency || 'Token'}), used only when there's no live price</Label>
               <Input
                 id="networkFee"
                 type="number"
