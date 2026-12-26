@@ -43,6 +43,10 @@ const TOKEN_GROUPS = [
     label: 'TRX',
     tokens: ['TRX_TRX'],
   },
+  {
+    label: 'BCH',
+    tokens: ['BCH_BCH'],
+  },
 ];
 
 const ALL_TOKENS = TOKEN_GROUPS.flatMap(g => g.tokens);

@@ -11,7 +11,7 @@ import { formatCurrency, formatNumber, formatDate, pnlColor } from '@/core/utils
 import type { AppDispatch, RootState } from '@/core/store/store';
 import type { TokenPnl } from '../services/pnlService';
 
-const TOKEN_ORDER = ['BTC', 'ETH', 'SOL', 'USDT', 'USDC', 'BNB', 'MATIC', 'TRX', 'TON', 'NGNZ'];
+const TOKEN_ORDER = ['BTC', 'ETH', 'SOL', 'USDT', 'USDC', 'BNB', 'MATIC', 'TRX', 'TON', 'BCH', 'NGNZ'];
 
 function PnlIndicator({ value }: { value: number | null }) {
   if (value === null) return <Minus className="h-3.5 w-3.5 text-gray-400" />;

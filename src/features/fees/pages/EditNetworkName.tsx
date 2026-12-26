@@ -31,7 +31,7 @@ export function EditNetworkName() {
       }, [titleCtx]);
   
     // TODO: Replace with actual data from your API
-    const currencies = ['BTC', 'ETH', 'SOL', 'USDT', 'USDC', 'BNB', 'MATIC', 'TRX'];
+    const currencies = ['BTC', 'ETH', 'SOL', 'USDT', 'USDC', 'BNB', 'MATIC', 'TRX', 'BCH'];
     const networks = ['Bitcoin', 'Ethereum', 'Tron'];
   
     // No separate search helper — page pre-fills from router state or user input

@@ -57,6 +57,9 @@ const TOKEN_NETWORKS: Record<string, { code: string; label: string }[]> = {
   TRX: [
     { code: 'TRX', label: 'Tron (TRC20)' },
   ],
+  BCH: [
+    { code: 'BCH', label: 'Bitcoin Cash' },
+  ],
   MATIC: [
     { code: 'ETH', label: 'Ethereum (ERC20)' },
     { code: 'MATIC', label: 'Polygon Native' },

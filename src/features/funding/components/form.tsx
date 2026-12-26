@@ -131,6 +131,7 @@ export function FundUserForm() {
                 <option value="BNB">BNB</option>
                 <option value="MATIC">MATIC</option>
                 <option value="TRX">TRX</option>
+                <option value="BCH">BCH</option>
                 <option value="NGNZ">NGNZ</option>
               </select>
             </div>

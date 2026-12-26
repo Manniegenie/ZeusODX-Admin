@@ -13,7 +13,7 @@ import type { AppDispatch, RootState } from '@/core/store/store';
 import type { TokenPnl } from '@/features/pnl/services/pnlService';
 import { LockedFundsSummary } from '@/features/users/components/LockedFundsSummary';
 
-const TOKEN_ORDER = ['BTC', 'ETH', 'SOL', 'USDT', 'USDC', 'BNB', 'MATIC', 'TRX', 'TON', 'NGNZ'];
+const TOKEN_ORDER = ['BTC', 'ETH', 'SOL', 'USDT', 'USDC', 'BNB', 'MATIC', 'TRX', 'TON', 'BCH', 'NGNZ'];
 
 function pctChange(current: number, previous: number | undefined): number | null {
   if (previous === undefined || previous === null || previous === 0) return null;
