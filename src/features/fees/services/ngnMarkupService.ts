@@ -24,7 +24,42 @@ function normalizeRateResponse(raw: unknown): RateResponse {
   return { success, message, data: { rate, updatedAt } };
 }
 
+export type RampSide = 'offramp' | 'onramp';
+/** The live rate (server: services/liveNairaRate.js status()). */
+export interface LiveRate {
+  rate: number | null;
+  marginNgn: number;
+  obiexRate: number | null;
+  source: string;
+  liveAt: string | null;
+  updatedAt: string | null;
+  stale: boolean;
+}
+
+const authHeader = () => {
+  const token = localStorage.getItem('token');
+  return { Authorization: token ? `Bearer ${token}` : undefined };
+};
+
 export const ngnMarkupService = {
+  /** The live rate, Obiex's own rate and our margin. */
+  getLive: async (side: RampSide): Promise<LiveRate> => {
+    const res = await axios.get<{ success: boolean; data: LiveRate }>(`${BASE_URL}/${side}/${side}-live`, { headers: authHeader() });
+    return res.data.data;
+  },
+
+  /** Set our margin (₦ per $1); the server refreshes from Obiex at once. */
+  setMargin: async (side: RampSide, marginNgn: number): Promise<{ success: boolean; message?: string; data?: LiveRate | null }> => {
+    try {
+      const res = await axios.post(`${BASE_URL}/${side}/${side}-margin`, { marginNgn }, { headers: { 'Content-Type': 'application/json', ...authHeader() } });
+      return res.data;
+    } catch (e: unknown) {
+      const r = (e as { response?: { data?: { success?: boolean; message?: string; data?: LiveRate | null } } }).response?.data;
+      if (r) return { success: false, message: r.message, data: r.data ?? null };
+      throw e;
+    }
+  },
+
   getMarkupRecord: async (): Promise<MarkupResponse> => {
     const token = localStorage.getItem('token');
     const res = await axios.get<MarkupResponse>(`${BASE_URL}/marker/markup-record`, {
