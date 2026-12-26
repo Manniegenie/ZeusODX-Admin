@@ -126,7 +126,7 @@ export interface AuditEntry {
 }
 
 export type AlertType = 'LARGE_TRADE' | 'VELOCITY' | 'LATE_PAYOUT' | 'DEPOSIT_FAILED' | 'PAYOUT_FAILED' | 'SPLIT_PAYOUT' | 'COMPLAINTS' | 'STELLA_LOOP' | 'SPECIAL_RATE_STALE';
-export const ALERT_LABEL: Record<AlertType, string> = { LARGE_TRADE: 'Large trade', VELOCITY: 'Many trades quickly', LATE_PAYOUT: 'Possible double payout', DEPOSIT_FAILED: 'Deposit failed after we sold it', PAYOUT_FAILED: 'Bank sent the payout back', SPLIT_PAYOUT: 'Split to 3 or more names', COMPLAINTS: 'Many tickets or complaints', STELLA_LOOP: 'Stella stuck repeating herself', SPECIAL_RATE_STALE: 'Special rate too far above ours' };
+export const ALERT_LABEL: Record<AlertType, string> = { LARGE_TRADE: 'Large trade', VELOCITY: 'Many trades quickly', LATE_PAYOUT: 'Possible double payout', DEPOSIT_FAILED: 'Deposit failed after we sold it', PAYOUT_FAILED: 'Bank sent the payout back', SPLIT_PAYOUT: 'Split to 3 or more names', COMPLAINTS: 'Many tickets or complaints', STELLA_LOOP: 'Stella stuck repeating herself', SPECIAL_RATE_STALE: 'Storefront rate too far above ours' };
 export interface Alert {
   _id: string;
   id?: string;

@@ -183,8 +183,8 @@ export function StorefrontDeskDetail() {
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={load} disabled={loading}><RefreshCw className="h-4 w-4" /></Button>
-          {isSuper && desk.rateMode === 'ZEUS' ? <Button variant="outline" onClick={() => setDialog('special')} className="flex items-center gap-2"><BadgePercent className="h-4 w-4" />{desk.specialRate?.active ? 'Change special rate' : 'Set special rate'}</Button> : null}
-          {isSuper && desk.rateMode === 'ZEUS' && desk.specialRate ? <Button variant="outline" onClick={() => setDialog('specialRemove')} className="text-red-600">Remove special rate</Button> : null}
+          {isSuper && desk.rateMode === 'ZEUS' ? <Button variant="outline" onClick={() => setDialog('special')} className="flex items-center gap-2"><BadgePercent className="h-4 w-4" />{desk.specialRate?.active ? 'Change Storefront rate' : 'Set Storefront rate'}</Button> : null}
+          {isSuper && desk.rateMode === 'ZEUS' && desk.specialRate ? <Button variant="outline" onClick={() => setDialog('specialRemove')} className="text-red-600">Remove Storefront rate</Button> : null}
           {isSuper ? <Button variant="outline" onClick={() => setDialog('message')} className="flex items-center gap-2"><Mail className="h-4 w-4" />Message owner</Button> : null}
           {isSuper ? <Button onClick={() => setDialog('edit')} className="flex items-center gap-2"><Pencil className="h-4 w-4" />Edit desk</Button> : null}
         </div>
@@ -217,8 +217,8 @@ export function StorefrontDeskDetail() {
               <span className="flex items-center gap-2">
                 {desk.specialRate?.active
                   ? <>Special: ₦{desk.specialRate.marginNgn.toLocaleString()} below Obiex{desk.specialRate.ngnPerUsdNow != null ? ` (₦${desk.specialRate.ngnPerUsdNow.toLocaleString()} per $1 now)` : ''}{desk.specialRate.expiresAt ? `, until ${new Date(desk.specialRate.expiresAt).toLocaleDateString('en-GB')}` : ''}</>
-                  : <>Ours{desk.generalNgnPerUsd ? `: ₦${desk.generalNgnPerUsd.toLocaleString()} per $1` : ''}{desk.specialRate ? ' (special rate ended)' : ''}</>}
-                {isSuper ? <button type="button" onClick={() => setDialog('special')} className="text-xs font-normal text-primary hover:underline">{desk.specialRate ? 'Change' : 'Set special rate'}</button> : null}
+                  : <>Ours{desk.generalNgnPerUsd ? `: ₦${desk.generalNgnPerUsd.toLocaleString()} per $1` : ''}{desk.specialRate ? ' (Storefront rate ended)' : ''}</>}
+                {isSuper ? <button type="button" onClick={() => setDialog('special')} className="text-xs font-normal text-primary hover:underline">{desk.specialRate ? 'Change' : 'Set Storefront rate'}</button> : null}
                 {isSuper && desk.specialRate ? <button type="button" onClick={() => setDialog('specialRemove')} className="text-xs font-normal text-red-600 hover:underline">Remove</button> : null}
               </span>
             )) : null}

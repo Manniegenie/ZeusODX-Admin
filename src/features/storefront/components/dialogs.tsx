@@ -413,7 +413,7 @@ export function MessageOwnerDialog({ slug, open, onOpenChange }: { slug: string;
 }
 
 /** Set, change or remove a desk's special NGNZ rate (super admin; a reason each time). */
-/** `startRemoving`: open straight on "Remove special rate". */
+/** `startRemoving`: open straight on "Remove Storefront rate". */
 export function SpecialRateDialog({ desk, open, onOpenChange, onDone, startRemoving = false }: {
   desk: DeskDetail; open: boolean; onOpenChange: (o: boolean) => void; onDone: () => void; startRemoving?: boolean;
 }) {
@@ -435,7 +435,7 @@ export function SpecialRateDialog({ desk, open, onOpenChange, onDone, startRemov
     setBusy(true);
     try {
       await StorefrontService.setSpecialRate(desk.slug, { marginNgn: n, reason: reason.trim(), ...(until ? { expiresAt: new Date(`${until}T23:59:59+01:00`).toISOString() } : {}) });
-      toast.success('Special rate set');
+      toast.success('Storefront rate set');
       onOpenChange(false);
       onDone();
     } catch (err) {
@@ -449,7 +449,7 @@ export function SpecialRateDialog({ desk, open, onOpenChange, onDone, startRemov
     setBusy(true);
     try {
       await StorefrontService.removeSpecialRate(desk.slug, reason.trim());
-      toast.success('Special rate removed');
+      toast.success('Storefront rate removed');
       onOpenChange(false);
       onDone();
     } catch (err) {
@@ -465,7 +465,7 @@ export function SpecialRateDialog({ desk, open, onOpenChange, onDone, startRemov
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Remove @{desk.slug}'s special rate</DialogTitle>
+            <DialogTitle>Remove @{desk.slug}'s Storefront rate</DialogTitle>
             <DialogDescription>
               Now: ₦{sr.marginNgn.toLocaleString()} per $1 below Obiex{sr.ngnPerUsdNow != null ? ` (₦${sr.ngnPerUsdNow.toLocaleString()} per $1 right now)` : ''}{sr.expiresAt ? `, until ${new Date(sr.expiresAt).toLocaleDateString('en-GB')}` : ''}{sr.active ? '' : ' (already ended)'}.
               {' '}New sales go back to our rate{general ? ` (₦${general.toLocaleString()} per $1 now)` : ''}. Sales already under way keep the rate they were quoted. Recorded in the desk's history.
@@ -479,7 +479,7 @@ export function SpecialRateDialog({ desk, open, onOpenChange, onDone, startRemov
           <DialogFooter>
             <Button variant="outline" className="mr-auto" onClick={() => setRemoving(false)} disabled={busy}>Change it instead</Button>
             <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>Cancel</Button>
-            <Button className="bg-red-600 text-white hover:bg-red-700" onClick={remove} disabled={busy || reason.trim().length < 3}>{busy ? 'Removing…' : 'Remove special rate'}</Button>
+            <Button className="bg-red-600 text-white hover:bg-red-700" onClick={remove} disabled={busy || reason.trim().length < 3}>{busy ? 'Removing…' : 'Remove Storefront rate'}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -490,7 +490,7 @@ export function SpecialRateDialog({ desk, open, onOpenChange, onDone, startRemov
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Special rate for @{desk.slug}</DialogTitle>
+          <DialogTitle>Storefront rate for @{desk.slug}</DialogTitle>
           <DialogDescription>
             This desk's own margin below Obiex's live rate, in place of our normal margin{desk.generalMarginNgn != null ? ` (₦${desk.generalMarginNgn})` : ''}. It moves with Obiex, so it can never pay more than Obiex does. Storefront sales only; the desk's markdown still comes off it. Recorded in the desk's history.
           </DialogDescription>
@@ -502,7 +502,7 @@ export function SpecialRateDialog({ desk, open, onOpenChange, onDone, startRemov
             <p className={`text-xs ${rate.trim() !== '' && !valid ? 'text-red-600' : 'text-muted-foreground'}`}>
               {obiex != null
                 ? `Obiex pays ₦${obiex.toLocaleString()} now; our normal rate is ₦${general?.toLocaleString() ?? '—'} (₦${desk.generalMarginNgn ?? '—'} margin).`
-                : "Obiex's live rate isn't available right now, so a special rate can't be set."}
+                : "Obiex's live rate isn't available right now, so a Storefront rate can't be set."}
               {deskRate != null ? ` At this margin the desk gets ₦${deskRate.toLocaleString()} now${desk.markdownNgnPerUsd ? `, customers ₦${(deskRate - desk.markdownNgnPerUsd).toLocaleString()} after the ₦${desk.markdownNgnPerUsd} markdown` : ''}.` : ''}
               {` ₦0 to ₦${desk.specialMaxMarginNgn}.`}
             </p>
