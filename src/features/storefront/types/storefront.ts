@@ -204,7 +204,7 @@ export interface Overview {
 
 export const SETTING_KEYS = [
   'selfFeePct', 'selfFeeMinNgn', 'selfFeeMaxNgn', 'selfMinCoverNgn', 'maxMarkdownNgnPerUsd',
-  'newDeskPerTradeMaxNgn', 'newDeskDailyMaxNgn', 'minPayoutNgn', 'transferFeeNgn', 'quoteHonourMinutes', 'earlySellMaxNgn', 'largeTradeNgn', 'velocityCount', 'velocityWindowMinutes',
+  'newDeskPerTradeMaxNgn', 'newDeskDailyMaxNgn', 'minPayoutNgn', 'transferFeeNgn', 'obiexPayoutFeeNgn', 'quoteHonourMinutes', 'earlySellMaxNgn', 'largeTradeNgn', 'velocityCount', 'velocityWindowMinutes',
 ] as const;
 export type SettingKey = (typeof SETTING_KEYS)[number];
 
